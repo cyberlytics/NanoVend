@@ -1,0 +1,40 @@
+\section{Funktionale Anforderungen}
+Im Folgenden werden die bereitzustellenden Funktionalitäten der Software näher definiert.
+\subsection{Kundenverwaltung}
+\subsection{Produktverwaltung}
+\subsection{Bestellabwicklung}
+\subsubsection{Verwaltung des Warenkorbs}
+\paragraph{Produkt zum Warenkorb hinzufügen}
+Der Kunde wählt ein Produkt aus und fügt es seinem digitalen Warenkorb hinzu. Dabei werden Produktdetails wie Größe, Farbe und Menge spezifiziert. Der Warenkorb aktualisiert sich automatisch, um die hinzugefügten Produkte und den neuen Gesamtpreis widerzuspiegeln.
+\paragraph{Produkt aus Warenkorb entfernen}
+Der Kunde kann jedes Produkt aus seinem Warenkorb entfernen. Nach einer Bestätigung seitens des Kunden wird das gewählte Produkt aus dem Warenkorb gelöscht. Dies aktualisiert die Liste der Produkte sowie den Gesamtpreis im Warenkorb.
+\paragraph{Produktanzahl ändern}
+Der Kunde kann die Anzahl der Produkte im Warenkorb erhöhen oder verringern. Dadurch werden sowohl die Liste der Produkte als auch der Gesamtpreis im Warenbkorb aktualisiert. Insofern die Menge eines Produktes auf '0' gesetzt wird, wird der entsprechende Artikel automatisch aus dem Warenkorb entfernt. Falls der Kunde mehr als gelagert bestellt, wird er auf dadurch entstehende Lieferverzögerungen hingewiesen.
+\paragraph{Warenkorb anzeigen}
+Der Kunde hat die Möglichkeit, jederzeit während seines Einkaufs seinen aktuellen Warenkorb einzusehen. Das System zeigt eine detaillierte Liste aller Artikel im Warenkorb an, einschließlich der Produktbilder (insofern vorhanden), Beschreibungen, ausgewählten Optionen (wie Größe und Farbe), Mengen und Einzelpreisen. Zusätzlich wird der Gesamtpreis berechnet, der alle Einzelpreise, eventuelle Rabatte, Steuern und geschätzte Versandkosten umfasst. Der Kunde kann von dieser Ansicht aus Artikel hinzufügen oder entfernen, Mengen ändern oder direkt zum Checkout-Prozess übergehen.
+\paragraph{Warenkorb leeren}
+Dem Kunden solles ermöglicht werden, alle Artikel aus seinem Warenkorb mit einer einzigen Aktion zu entfernen. Das System fordert den Kunden zur Bestätigung auf, um versehentliches Löschen zu vermeiden. Nach Bestätigung entfernt das System alle Produkte aus dem Warenkorb und zeigt eine Nachricht an, dass der Warenkorb jetzt leer ist. Dies kann nützlich sein, wenn der Kunde seine Meinung ändert oder neu starten möchte, ohne einzelne Artikel manuell entfernen zu müssen.
+\subsubsection{Verwaltung der Versandarten}
+\paragraph{Versandoption wählen}
+Im Checkout-Prozess kann der Kunde aus einer Liste von verfügbaren Versandoptionen wählen. Diese Optionen können Standardversand, Expressversand oder Selbstabholung umfassen. Das System zeigt die Kosten und geschätzte Lieferzeit für jede Option an, damit der Kunde eine informierte Entscheidung treffen kann.
+\paragraph{Versandkosten berechnen}
+Nachdem der Kunde eine Versandoption ausgewählt hat, berechnet das System automatisch die Versandkosten basierend auf Faktoren wie Gewicht und Größe der Produkte, Entfernung zum Lieferort und gewählter Versandart. Diese Kosten werden transparent im Checkout-Prozess dargestellt und zur Gesamtsumme der Bestellung hinzugefügt.
+\paragraph{Lieferzeit schätzen}
+Das System bietet dem Kunden eine Schätzung der Lieferzeit, basierend auf der ausgewählten Versandmethode und anderen Faktoren wie Lagerbestand und Entfernung. Diese Informationen helfen dem Kunden, die beste Versandoption basierend auf seinen Bedürfnissen zu wählen.
+\subsubsection{Erstellung der Bestellung}
+\paragraph{Bestellung abschließen}
+Der Kunde schließt den Kaufprozess ab, indem er alle erforderlichen Informationen (wie Lieferadresse, Zahlungsinformationen und gewünschte Versandart) eingibt und den Kauf bestätigt. Das System prüft die Eingaben auf Vollständigkeit und Richtigkeit, verarbeitet die Zahlung im Anschluss und registriert danach die Bestellung in der Datenbank.
+\paragraph{Bestelldetails prüfen}
+Vor dem Abschluss der Bestellung erhält der Kunde eine Übersichtsseite, auf der alle Details seiner bevorstehenden Bestellung aufgelistet sind. Dies beinhaltet Produkte, Mengen, Preise, die gewählte Versandoption, die Lieferadresse und die Zahlungsweise. Der Kunde hat die Möglichkeit, alle Angaben zu überprüfen und bei BedarfKorrekturen oder Änderungen vorzunehmen.
+\paragraph{Bestellstatus überwachen}
+Nachdem die Bestellung aufgegeben wurde, kann der Kunde den Fortschritt seiner Bestellung verfolgen. Das System bietet eine Statusanzeige, die den aktuellen Zustand der Bestellungen widerspiegelt, wie „in Bearbeitung“, „Versandt“, „Zugestellt“ oder „Storniert“.
+\paragraph{Bestellbestätigung erhalten} 
+Unmittelbar nach der Aufgabe der Bestellung sendet das System automatisch eine Bestellbestätigung an die vom Kunden angegebene E-Mail-Adresse. Diese Bestätigung enthält alle wesentlichen Informationen zur Bestellung, einschließlich einer Auftragsnummer, einer Zusammenfassung der gekauften Artikel, der Gesamtkosten, der Liefer- und Zahlungsinformationen sowie Hinweise zum weiteren Vorgehen oder zur Kontaktaufnahme bei Fragen.
+\subsubsection{Erstellung der Rechnung}
+\paragraph{Rechnung generieren}
+Nachdem der Kunde seine Bestellung bestätigt und den Kauf abgeschlossen hat, generiert das System automatisch eine Rechnung. Diese Rechnung enthält detaillierte Informationen zu den gekauften Produkten, deren Einzelpreisen, der gewählten Versandart mit Kosten, angewandten Rabatten, der Mehrwertsteuer und der Gesamtsumme.
+\paragraph{Rechnung herunterladen}
+Kunden haben die Möglichkeit, ihre Rechnung als PDF herunterzuladen. Diese Funktion ist direkt nach Abschluss der Bestellung verfügbar. Alternativ ist es auch möglich die Rechnung nachträglich in einer Bestellübersicht herunterzuladen.
+\paragraph{Rechnung per Mail versenden}
+Unmittelbar nach der Erstellung der Rechnung sendet das System eine Kopie der Rechnung an die vom Kunden hinterlegte E-Mail-Adresse. Des Weiteren ist es in der Bestellübersicht möglich, die Rechnung der ausgewählten Bestellung erneut an die hinterlegte E-Mail-Adresse zu versenden.
+\subsubsection{Rückerstattung}
