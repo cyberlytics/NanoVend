@@ -1,10 +1,12 @@
 \documentclass[conference,a4paper,flushend]{cs-techrep}
 \pdfoutput=1 
 
-\cstechrepAuthorListTex{Lukas Hirsch, Johannes Küffner, Denis Tomazi, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
-\cstechrepAuthorListBib{Lukas Hirsch, Johannes Küffner, Denis Tomazi und Christoph P. Neumann}
+\addbibresource{quellen.bib}
+
+\cstechrepAuthorListTex{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
+\cstechrepAuthorListBib{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
-\cstechrepTitleTex{Konzeptpapier: E-Commerce-Anwendung 'NanoVend'}
+\cstechrepTitleTex{NanoVend: Einfache E-Commerce-Plattform im Stile von Amazon für mittelständische Unternehmen}
  % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
 \cstechrepTitleBib{{\cstechrepTitleTex}}
 %\cstechrepTitleBib{The cs-techrep \LaTeX{} Class Example of a Software Engineering Technical Report}
@@ -39,19 +41,29 @@
 \usepackage{fontawesome}
 \usepackage{relsize}
 \usepackage{lipsum}
+\usepackage{tabularx} % Erweiterte Tabellenfunktionen
+\usepackage{booktabs} % Für schönere horizontale Linien
 
 \begin{document}
 \selectlanguage{\cstechrepLang}
 
+\input{customcommands}
+
 \maketitle
 
 \begin{abstract}
-Hier Zusammenfassung einfügen sobald bereit
+Skalierbare E-Commerce-Plattform im Cloud-native Stil mithilfe von Microservices und AWS
 \end{abstract}
 
 \input{1_einleitung}
 \input{2_funktionale_anforderungen}
 \input{3_nicht_funktionale_anforderungen}
 \input{4_architektur_grobkonzept}
+\input{5_prio}
+
+\begingroup
+\sloppy
+\printbibliography[notcategory=selfref]
+\endgroup 
 
 \end{document}
