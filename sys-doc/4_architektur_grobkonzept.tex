@@ -1,0 +1,13 @@
+\section{Grobkonzept der Softwarearchitektur}
+
+\paragraph{Microservices}
+AWS ermöglicht eine Microservices-Architektur, die unsere Anwendung in kleinere, unabhängig deploybare Dienste aufteilt. Dies fördert die Agilität und erleichtert die Skalierung einzelner Anwendungskomponenten ohne Störung des Gesamtsystems \cite{codefresh_microservices}. Zudem bietet AWS fortschrittliche CI/CD-Tools wie AWS CodePipeline und AWS CodeBuild, die den Softwareentwicklungsprozess automatisieren und die Bereitstellung neuer Features beschleunigen \cite{cloudthat_aws}.
+
+\paragraph{REST-API}
+Eine REST-API ermöglicht es, verschiedene Teile einer Anwendung miteinander zu verknüpfen und ihnen eine gemeinsame Schnittstelle zu bieten. Durch die Nutzung von RESTful-Prinzipien wird die Interaktion zwischen Client und Server vereinfacht, was zu einer flexiblen und skalierbaren Architektur führt. Dies fördert die Wiederverwendbarkeit von Komponenten und verbessert die Wartbarkeit des Systems.
+\paragraph{AWS}
+ AWS unterstützt eine Microservices-Architektur, die es ermöglicht, unsere Anwendung in kleinere, unabhängig deploybare Dienste aufzuteilen. Dies fördert die Agilität und erleichtert die Skalierung einzelner Anwendungskomponenten ohne Störung des Gesamtsystems \cite{codefresh_microservices}.
+ \newline
+ Außerdem bietet AWS fortgeschrittene Werkzeuge für Continuous Integration und Continuous Delivery (CI/CD), wie AWS CodePipeline und AWS CodeBuild. Dadurch wird es und ermöglicht, den Softwareentwicklungsprozess zu automatisieren und die Bereitstellung neuer Features und Updates zu beschleunigen \cite{cloudthat_aws}.
+\paragraph{Datenbank}
+ Das heterogene Angebot eines Onlineshops hat zur Folge, dass für verschiedene Artikel verschiedene Attribute notwendig sind. Für diese Art von semi-strukturierte Daten eignet sich am besten eine Dokumenten-Datenbank. Aufgrund der Vorteile bezüglich von Geschwindigkeit, Ausfallsicherheit und Einfachheit der Zugriffe \cite{knowledgenile_mongo} wurde zur Umsetzung der Artikelverwaltung MongoDB gewählt.

@@ -1,0 +1,69 @@
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 
+
+\addbibresource{quellen.bib}
+
+\cstechrepAuthorListTex{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
+\cstechrepAuthorListBib{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{NanoVend: Einfache E-Commerce-Plattform im Stile von Amazon für mittelständische Unternehmen}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+%\cstechrepTitleBib{The cs-techrep \LaTeX{} Class Example of a Software Engineering Technical Report}
+
+\cstechrepDepartment{Fakultät Elektrotechnik, Medien und Informatik}
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepSeries{Technical Reports}
+%\cstechrepSeries{Technische Berichte} % DE
+\cstechrepYear{2024}
+\cstechrepMonth{5}
+\cstechrepNumber{CL-\cstechrepYear{}-42}
+\cstechrepLang{ngerman}
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        series = {\cstechrepSeries},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+
+\usepackage{fontawesome}
+\usepackage{relsize}
+\usepackage{lipsum}
+\usepackage{tabularx} % Erweiterte Tabellenfunktionen
+\usepackage{booktabs} % Für schönere horizontale Linien
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\input{customcommands}
+
+\maketitle
+
+\begin{abstract}
+Skalierbare E-Commerce-Plattform im Cloud-native Stil mithilfe von Microservices und AWS
+\end{abstract}
+
+\input{1_einleitung}
+\input{2_funktionale_anforderungen}
+\input{3_nicht_funktionale_anforderungen}
+\input{4_architektur_grobkonzept}
+\input{5_prio}
+
+\begingroup
+\sloppy
+\printbibliography[notcategory=selfref]
+\endgroup 
+
+\end{document}

@@ -1,0 +1,22 @@
+% Datei: customcommands.tex
+\newcounter{customsubsubsection}[subsection]  % Setzt den customsubsubsection-Zähler zurück, wenn die subsection erhöht wird
+\newcounter{customparagraph}[customsubsubsection]  % Der Paragraph-Counter wird bei jeder neuen Subsubsection zurückgesetzt
+\newcommand{\currentprefix}{}
+
+\renewcommand{\thesubsubsection}{\thecustomsubsubsection} % Setzt das Format für Subsubsections
+\renewcommand{\theparagraph}{\currentprefix-\thecustomsubsubsection-\alph{customparagraph}} % Nutzt den gespeicherten Präfix
+
+\newcommand{\customsubsubsection}[2]{
+  \stepcounter{customsubsubsection} % Erhöht den Subsubsection-Counter
+  \renewcommand{\currentprefix}{#1} % Speichert den aktuellen Präfix
+  \subsubsection{#1-\thecustomsubsubsection: #2} % Setzt den Titel der Subsubsection mit Präfix und Beschreibung
+}
+
+\newcommand{\customparagraph}[1]{
+  \stepcounter{customparagraph} % Erhöht den Paragraphen-Counter
+  \paragraph{\theparagraph: #1} % Setzt den Titel des Paragraphen
+}
+
+\setcounter{secnumdepth}{5} % Aktiviert die Nummerierung für tiefergehende Abschnitte
+\setcounter{customsubsubsection}{0} % Startet die Zählung der Subsubsections
+\setcounter{customparagraph}{0} % Startet die Zählung der Paragraphen
