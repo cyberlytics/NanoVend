@@ -7,7 +7,7 @@ using MongoDB.Driver;
 /// <summary>
 /// Service class for all logic in regard to shopping carts
 /// </summary>
-public class ShoppingCartService
+public class ShoppingCartService : IShoppingCartService
 {
     /// <summary>
     /// Database collection from mongoDB
@@ -15,17 +15,15 @@ public class ShoppingCartService
     private readonly IMongoCollection<ShoppingCart> _shoppingCartCollection;
 
     /// <summary>
-    /// Instantiates service and builds connection to database as defined in config
+    /// Instantiates service and builds connection to database as defined by parameters
     /// </summary>
-    /// <param name="config">Config file where details for database connection are stored</param> 
-    public ShoppingCartService(IConfiguration config)
+    /// <param name="mongoClient">MongoDB client</param>
+    /// <param name="databaseName">Name of the database</param>
+    /// <param name="collectionName">Name of the collection</param>
+    public ShoppingCartService(IMongoClient mongoClient, string databaseName, string collectionName)
     {
-        // setup connection to database
-        var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
-        var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
-        // get shopping cart collection from mongoDB
-        _shoppingCartCollection =
-            database.GetCollection<ShoppingCart>(config.GetSection("DBConnection:ShoppingCartCollectionName").Value);
+        var database = mongoClient.GetDatabase(databaseName);
+        _shoppingCartCollection = database.GetCollection<ShoppingCart>(collectionName);
     }
     
     /// <summary>
@@ -41,14 +39,27 @@ public class ShoppingCartService
     }
 
     /// <summary>
-    /// Reads the shopping cart for the given id from the database
+    /// Reads the shopping cart for the given cartId from the database
     /// </summary>
     /// <param name="cartId">Id of the shopping cart to be read</param>
     /// <returns>Shopping cart with the corresponding id</returns>
-    public async Task<ShoppingCart> GetCartAsync(string cartId)
+    public async Task<ShoppingCart> GetCartByCartIdAsync(string cartId)
     {
         // filter to find the specified cart
         var filter = Builders<ShoppingCart>.Filter.Eq(cart => cart.Id, cartId);
+        // return the found cart
+        return await _shoppingCartCollection.Find(filter).FirstOrDefaultAsync();
+    }
+
+    /// <summary>
+    /// Reads the shopping cart for the given userId from the database
+    /// </summary>
+    /// <param name="userId">User to which this shopping cart belongs to</param>
+    /// <returns>Shopping cart belonging to the corresponding user</returns>
+    public async Task<ShoppingCart> GetCartByUserIdAsync(string userId)
+    {
+        // filter to find the specified cart
+        var filter = Builders<ShoppingCart>.Filter.Eq(cart => cart.UserId, userId);
         // return the found cart
         return await _shoppingCartCollection.Find(filter).FirstOrDefaultAsync();
     }

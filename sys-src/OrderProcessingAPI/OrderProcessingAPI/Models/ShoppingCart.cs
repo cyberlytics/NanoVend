@@ -59,6 +59,16 @@ public class CartItem
     public int Quantity { get; set; }
     
     /// <summary>
+    /// Size of the product, if applicable
+    /// </summary>
+    public string size { get; set; }
+    
+    /// <summary>
+    /// Color of the product, if applicable
+    /// </summary>
+    public string color { get; set; }
+    
+    /// <summary>
     /// Single price of the product
     /// </summary>
     [BsonElement("price")]

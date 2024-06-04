@@ -9,13 +9,12 @@ namespace OrderProcessingAPI.Controllers;
 public class ShoppingCartController : ControllerBase
 {
     private readonly ILogger<ShoppingCartService> _logger;
-    private readonly ShoppingCartService _shoppingCartService;
+    private readonly IShoppingCartService _shoppingCartService;
 
-    public ShoppingCartController(ILogger<ShoppingCartService> logger)
+    public ShoppingCartController(ILogger<ShoppingCartService> logger, IShoppingCartService shoppingCartService)
     {
         _logger = logger;
-        _shoppingCartService =
-            new ShoppingCartService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+        _shoppingCartService = shoppingCartService;
     }
 
     [HttpPost]
@@ -26,7 +25,7 @@ public class ShoppingCartController : ControllerBase
         try
         {
             var newCart = await _shoppingCartService.CreateCartAsync(userId);
-            return CreatedAtAction(nameof(GetCart), new { cartId = newCart.Id }, newCart);
+            return CreatedAtAction(nameof(GetCartByCartId), new { cartId = newCart.Id }, newCart);
         }
         catch (Exception ex)
         {
@@ -35,13 +34,25 @@ public class ShoppingCartController : ControllerBase
     }
     
     [HttpGet("{cartId}")]
-    public async Task<IActionResult> GetCart(string cartId)
+    public async Task<IActionResult> GetCartByCartId(string cartId)
     {
-        var cart = await _shoppingCartService.GetCartAsync(cartId);
+        var cart = await _shoppingCartService.GetCartByCartIdAsync(cartId);
         if (cart == null)
         {
             return NotFound();
         }
+        return Ok(cart);
+    }
+
+    [HttpGet("{userId}")]
+    public async Task<IActionResult> GetCartByUserId(string userId)
+    {
+        var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+        if (cart == null)
+        {
+            return NotFound();
+        }
+
         return Ok(cart);
     }
     
@@ -60,5 +71,4 @@ public class ShoppingCartController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
-
 }
