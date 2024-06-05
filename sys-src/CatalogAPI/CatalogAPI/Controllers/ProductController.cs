@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using CatalogAPI.Models;
 using CatalogAPI.Service;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace CatalogAPI.Controllers;
 
@@ -18,11 +17,13 @@ public class ProductController : ControllerBase
         _logger = logger;
         _productService = new ProductService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
     }
-
+    
     [HttpGet]
-    public IEnumerable<Product> Get([FromQuery] string? name = null, [FromQuery] int? price = null, [FromQuery] int? productId = null)
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<Product>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IEnumerable<Product> Get([FromQuery] string? name = null, [FromQuery] int? price = null, [FromQuery] int? productId = null, [FromQuery] string? manufacturer = null)
     {
-        return _productService.Get(name, price, productId);
+        return _productService.Get(name, manufacturer, price, productId);
     }
     
     [HttpPost]
@@ -52,10 +53,10 @@ public class ProductController : ControllerBase
         try
         {
             newProduct = _productService.Create(
-                nameElement.GetString() ?? string.Empty,
-                descriptionElement.GetString(),
-                manufacturerElement.GetString(),
-                root.GetProperty("price").GetInt32()
+                name: nameElement.GetString() ?? string.Empty,
+                description: descriptionElement.GetString(),
+                manufacturer: manufacturerElement.GetString(),
+                price: root.GetProperty("price").GetInt32()
                 );
         }
         catch (InvalidOperationException e)

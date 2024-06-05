@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -19,7 +20,6 @@ public class Product
     [BsonElement("manufacturer")] public string? Manufacturer { get; set; }
     [BsonElement("price")] public int? Price { get; set; }
     [BsonElement("product_id")] public int ProductId { get; set; } 
-    [BsonElement("listed_since")] public DateOnly ListedSince { get; set; }
+    [BsonElement("listed_since")] public DateTime ListedSince { get; set; }
     [BsonElement("listed")] public bool Listed { get; set; }
-    
 }
