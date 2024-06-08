@@ -62,4 +62,27 @@ public class ShoppingCartController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+    
+    [HttpDelete("{cartId}/items/{itemId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> RemoveItemFromCart(string cartId, string itemId)
+    {
+        try
+        {
+            await _shoppingCartService.RemoveItemFromCart(cartId, itemId);
+            return Ok($"Item {itemId} removed from cart {cartId}");
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError($"Error removing item from cart: {ex.Message}");
+            return BadRequest(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Unexpected error: {ex.Message}");
+            return StatusCode(500, "An unexpected error occurred");
+        }
+    }
 }

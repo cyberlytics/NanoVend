@@ -135,5 +135,57 @@ public class ShoppingCartControllerTests
         Assert.That(badRequestResult.Value, Is.EqualTo(exceptionMessage));
     }
     
+    [Test]
+    public async Task RemoveItemFromCart_ReturnsOk()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
 
+        _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
+            .Returns(Task.CompletedTask);
+        
+        var result = await _controller.RemoveItemFromCart(cartId, itemId);
+        
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var okResult = result as OkObjectResult;
+        Assert.That(okResult?.Value, Is.EqualTo($"Item {itemId} removed from cart {cartId}"));
+    }
+    
+    [Test]
+    public async Task RemoveItemFromCart_ReturnsBadRequest()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item999";
+        const string exceptionMessage = "Item not found";
+
+        _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
+            .ThrowsAsync(new InvalidOperationException(exceptionMessage));
+        
+        var result = await _controller.RemoveItemFromCart(cartId, itemId);
+        
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult?.Value, Is.EqualTo(exceptionMessage));
+    }
+
+    [Test]
+    public async Task RemoveItemFromCart_ReturnsInternalServerError()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
+        const string unexpectedErrorMessage = "An unexpected error occurred";
+    
+        _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
+                   .ThrowsAsync(new Exception("Internal Server Error"));
+        
+        var result = await _controller.RemoveItemFromCart(cartId, itemId);
+        
+        Assert.That(result, Is.InstanceOf<ObjectResult>());
+        var objectResult = result as ObjectResult;
+        Assert.Multiple(() =>
+        {
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+            Assert.That(objectResult?.Value, Is.EqualTo(unexpectedErrorMessage));
+        });
+    }
 }

@@ -9,7 +9,6 @@ public class ShoppingCartServiceTests
 {
     private Mock<IMongoCollection<ShoppingCart>> _mockCollection;
     private ShoppingCartService _service;
-    private Mock<IFindFluent<ShoppingCart, ShoppingCart>> _mockFindFluent;
 
     [SetUp]
     public void Setup()
@@ -22,8 +21,6 @@ public class ShoppingCartServiceTests
             .Returns(mockDatabase.Object);
         mockDatabase.Setup(d => d.GetCollection<ShoppingCart>(It.IsAny<string>(), null))
             .Returns(_mockCollection.Object);
-        
-        _mockFindFluent = new Mock<IFindFluent<ShoppingCart, ShoppingCart>>();
 
         _service = new ShoppingCartService(mockClient.Object, "testDb", "ShoppingCarts");
     }
@@ -63,6 +60,44 @@ public class ShoppingCartServiceTests
         
         var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddItemToCart(cartId, newItem));
         Assert.That(ex.Message, Is.EqualTo($"No shopping cart with ID {cartId} was found."));
+        return Task.CompletedTask;
+    }
+    
+    [Test]
+    public async Task RemoveItemFromCart_WhenItemExists_RemovesItemSuccessfully()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
+
+        _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
+                It.IsAny<UpdateDefinition<ShoppingCart>>(),
+                It.IsAny<UpdateOptions>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UpdateResult.Acknowledged(1, 1, null));
+        
+        await _service.RemoveItemFromCart(cartId, itemId);
+        
+        _mockCollection.Verify(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
+            It.IsAny<UpdateDefinition<ShoppingCart>>(), 
+            It.IsAny<UpdateOptions>(), 
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+    
+    [Test]
+    public Task RemoveItemFromCart_WhenItemDoesNotExist_ThrowsInvalidOperationException()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item999";
+
+        _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
+                It.IsAny<UpdateDefinition<ShoppingCart>>(),
+                It.IsAny<UpdateOptions>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UpdateResult.Acknowledged(0, 0, null));
+        
+        var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _service.RemoveItemFromCart(cartId, itemId));
+        
+        Assert.That(ex.Message, Is.EqualTo($"No item with ID {itemId} was found in cart {cartId}."));
         return Task.CompletedTask;
     }
     

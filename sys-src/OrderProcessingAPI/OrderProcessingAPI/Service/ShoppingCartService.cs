@@ -86,4 +86,27 @@ public class ShoppingCartService : IShoppingCartService
             throw new InvalidOperationException($"No shopping cart with ID {cartId} was found.");
         }
     }
+    
+    /// <summary>
+    /// Removes the item with the specific item id from the shopping cart
+    /// </summary>
+    /// <param name="cartId">The id of the shopping cart from which the item should be removed</param>
+    /// <param name="itemId">The id of the <see cref="CartItem"/> to be removed from the shopping cart </param>
+    /// <exception cref="InvalidOperationException"></exception>
+    public async Task RemoveItemFromCart(string cartId, string itemId)
+    {
+        // filter for the specific shopping cart
+        var filter = Builders<ShoppingCart>.Filter.Eq(cart => cart.Id, cartId);
+
+        // update-statement to remove specific item from shopping cart
+        var update = Builders<ShoppingCart>.Update.PullFilter(cart => cart.Items, item => item.ProductId == itemId);
+
+        // execute update statement to update database
+        var result = await _shoppingCartCollection.UpdateOneAsync(filter, update);
+        
+        if (result.ModifiedCount == 0)
+        {
+            throw new InvalidOperationException($"No item with ID {itemId} was found in cart {cartId}.");
+        }
+    }
 }
