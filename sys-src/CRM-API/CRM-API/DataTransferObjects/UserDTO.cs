@@ -7,11 +7,11 @@ public class UserDTO
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
-    public string FirstName;
+    public string FirstName { get; set; }
     
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
-    public string LastName;
+    public string LastName { get; set; }
 }
 
 public class GetUserDTO : UserDTO
@@ -22,11 +22,11 @@ public class CreateUserDTO : UserDTO
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
-    public string EMailAddress;
+    public string EMailAddress { get; set; }
     
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
-    public string Password;
+    public string Password { get; set; }
 
-    public string PhoneNumber;
+    public string PhoneNumber { get; set; }
 }

@@ -13,15 +13,20 @@ public class CreateUserCommandHandler
         _userService = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
     }
 
-    public GetUserDTO handle(CreateUserCommand command)
+    public GetUserDTO handle(CreateUserCommand command, Guid sessionId)
     {
+        if (_userService.GetByEmail(command.Dto.EMailAddress).Count != 0)
+        {
+            throw new ArgumentException("The Email " + command.Dto.EMailAddress + " is already existent in the system");
+        }
         var user = _userService.CreateUserORM(command);
-        EMailService.SendEmail(command.Dto.EMailAddress, "Your NanoVend Registration",
-            "Dear " + command.Dto.FirstName + " " + command.Dto.LastName + ",\n your E-Mail-Address was registered on NanoVend.\nSincerly,\nYour NanoVend Team");
+        var session = _userService.CreateSession(user.Id, sessionId);
+        EMailService.SendEmail(user.EMailAddress, "Your NanoVend Registration",
+            "Dear " + user.FirstName + " " + user.LastName + ",\n your E-Mail-Address was registered on NanoVend.\nSincerly,\nYour NanoVend Team");
         return new GetUserDTO()
         {
-            FirstName = command.Dto.FirstName,
-            LastName = command.Dto.LastName
+            FirstName = user.FirstName,
+            LastName = user.LastName
         };
     }
 }

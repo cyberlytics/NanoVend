@@ -7,17 +7,19 @@ namespace CRM_API.EntityFramework;
 public class UserORM
 {
     private readonly IMongoCollection<User> _users;
+    private readonly IMongoCollection<LoginSession> _sessions;
 
     public UserORM(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
         var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
         _users = database.GetCollection<User>(config.GetSection("DBConnection:UserCollectionName").Value);
+        _sessions = database.GetCollection<LoginSession>(config.GetSection("DBConnection:SessionCollectionName").Value);
     }
     
-    public Task<List<User>> GetByEmail(string eMail)
+    public List<User> GetByEmail(string eMail)
     {
-        return _users.Find(user => user.EMailAddress == eMail).ToListAsync();
+        return _users.Find(user => user.EMailAddress == eMail).ToList();
     }
     
     
@@ -30,11 +32,21 @@ public class UserORM
             LastName = command.Dto.LastName,
             EMailAddress = command.Dto.EMailAddress,
             Password = command.Dto.Password,
-            PhoneNumber = command.Dto.PhoneNumber,
-            CreatedAt = DateTime.Now,
+            PhoneNumber = command.Dto.PhoneNumber
         };
         _users.InsertOne(user);
         return user;
+    }
+
+    public LoginSession CreateSession(Guid userId, Guid sessionId)
+    {
+        var session = new LoginSession()
+        {
+            UserId = userId,
+            SessionId = sessionId
+        };
+        _sessions.InsertOne(session);
+        return session;
     }
 
 

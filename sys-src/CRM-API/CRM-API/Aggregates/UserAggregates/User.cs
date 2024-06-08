@@ -4,12 +4,21 @@ namespace NV_CRM_Service.Aggregates;
 
 public class User
 {
+    public enum Role
+    {
+        User,
+        Seller,
+        Administrator
+    }
+        
+
     private Guid id;
     private string firstName;
     private string lastName;
     private string eMailAddress;
     private string password;
     private string phoneNumber;
+    private Role role;
     private DateTime createdAt;
     private DateTime modifiedAt;
 
@@ -86,6 +95,18 @@ public class User
         }
     }
 
+    public Role UserRole
+    {
+        get
+        {
+            return role;
+        }
+        set
+        {
+            role = value;
+        }
+    }
+
     public DateTime CreatedAt
     {
         get
@@ -94,7 +115,7 @@ public class User
         }
         set
         {
-            if (createdAt == null)
+            if (createdAt == DateTime.MinValue)
             {
                 createdAt = value;
             }
@@ -112,5 +133,11 @@ public class User
         {
             modifiedAt = value;
         }
+    }
+
+    public User()
+    {
+        CreatedAt = DateTime.Now;
+        UserRole = Role.User;
     }
 }

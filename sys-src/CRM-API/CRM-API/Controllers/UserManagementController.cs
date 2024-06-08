@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
+using CRM_API.QueryHandlers;
 using Microsoft.AspNetCore.Mvc;
 using NV_CRM_Service.CommandHandlers;
 using NV_CRM_Service.Commands;
@@ -11,17 +14,67 @@ namespace NV_CRM_Service.Controllers;
 public class UserManagementController: ControllerBase
 {
     /// <summary>
+    /// Generate a Session ID
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDTO))]
+    public async Task<IActionResult> GetSessionId(CancellationToken cancellationToken = default)
+    {
+        var handler = new GetSessionIdQueyHandler();
+        var ret = handler.handle();
+        return Ok(ret);
+    }
+    
+    /// <summary>
     /// Create a User
     /// </summary>
     /// <param name="dto">Create User DTO</param>
     /// <param name="cancellationToken"></param>
-    [HttpPost]
-    public GetUserDTO CreateUser([FromQuery] CreateUserDTO dto,
+    [HttpPost("Users/{sessionId}")]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
+    public async Task<IActionResult> CreateUser(
+        [Required][FromRoute] Guid sessionId,
+        [FromBody] CreateUserDTO dto,
         CancellationToken cancellationToken = default)
     {
         var command = new CreateUserCommand(dto);
         var handler = new CreateUserCommandHandler();
-        var ret = handler.handle(command);
-        return ret;
+        try
+        {
+            var ret = handler.handle(command, sessionId);
+            return Created(new Uri("about:blank"), ret);
+        }
+        catch (ArgumentException e)
+        {
+            return BadRequest(e.Message);
+        }
+    }
+    
+    /// <summary>
+    /// Login a User Account
+    /// </summary>
+    /// <param name="dto">LoginDTO</param>
+    /// <param name="cancellationToken"></param>
+    [HttpPost("Login/{sessionId}")]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
+    public async Task<IActionResult> LoginUser(
+        [Required][FromRoute] Guid sessionId,
+        [FromBody] GetLoginDTO dto,
+        CancellationToken cancellationToken = default)
+    {
+        var command = new LoginCommand(dto);
+        var handler = new LoginCommandHandler();
+        try
+        {
+            var ret = handler.handle(command, sessionId);
+            return Created(new Uri("about:blank"), ret);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
     }
 }
