@@ -1,23 +1,31 @@
-using System.Text.Json;
-
 namespace CatalogAPI.Service;
 
 using MongoDB.Driver;
 using Microsoft.Extensions.Configuration;
 using Models;
 
-public class ProductService
+public interface IProductService
 {
-    private readonly IMongoCollection<Product> _products;
+    Task<Product> CreateProductAsync(Product product);
+    Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, int? price);
+    Task<List<Product>> GetProductsAsync(string? name, string? manufacturer, int? price, bool listed = true);
+    Task<Product> GetProductAsync(string id);
+}
+public class ProductService: IProductService
+{
+    private readonly IDbLayer _products;
 
     public ProductService(IConfiguration config)
     {
-        var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
-        var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
-        _products = database.GetCollection<Product>(config.GetSection("DBConnection:ProductCollectionName").Value);
+        _products = new DbLayer(config);
+    }
+    
+    public ProductService(IDbLayer dbLayer)
+    {
+        _products = dbLayer;
     }
 
-    public IEnumerable<Product> Get(string? name, string? manufacturer, int? price, int? productId, bool listed = true)
+    public async Task<List<Product>> GetProductsAsync(string? name, string? manufacturer, int? price, bool listed = true)
     {
         var filter = Builders<Product>.Filter.Empty;
         if (name != null)
@@ -33,21 +41,16 @@ public class ProductService
             filter &= Builders<Product>.Filter.Eq("price", price);
         }
 
-        if (productId != null)
-        {
-            filter &= Builders<Product>.Filter.Eq("product_id", productId);
-        }
-
         filter &= Builders<Product>.Filter.Eq("listed", listed);
-        
-        return _products.Find(filter).ToEnumerable();
+
+        var result = await _products.Get(filter);
+        return result;
     }
     
-    public Product Create(string name, string? description, string? manufacturer, int? price)
+    public async Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, int? price)
     {
-        var maxProductId = _products.AsQueryable().Max(p => p.ProductId);
-        var exists = Get(name, manufacturer, price, null).Any();
-        if (exists)
+        var result = await GetProductsAsync(name, manufacturer, price);
+        if (result !=null && result.Any())
         {
             throw new InvalidOperationException("Product already exists");
         }
@@ -60,15 +63,36 @@ public class ProductService
         {
             throw new InvalidOperationException("Name cannot be empty");
         }
-        var product = new Product(name, maxProductId+1)
+        var product = new Product()
         {
+            Name = name,
             Description = description,
             Manufacturer = manufacturer,
             Price = price,
             ListedSince = (DateTime.Now),
             Listed = true,
         };
-        _products.InsertOne(product);
+        await _products.Create(product);
         return product;
+    }
+
+    public async Task<Product> CreateProductAsync(Product product)
+    {
+        var result = await GetProductsAsync(product.Name, product.Manufacturer, product.Price);
+        if (result !=null && result.Any())
+        {
+            throw new InvalidOperationException("Product already exists");
+        }
+        product.ListedSince = DateTime.Now;
+        product.Listed = true;
+        await _products.Create(product);
+        return product;
+    }
+    
+    public async Task<Product> GetProductAsync(string id)
+    {
+        var filter = Builders<Product>.Filter.Eq("_id", id);
+        var result = await _products.Get(filter);
+        return result.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
     }
 }
