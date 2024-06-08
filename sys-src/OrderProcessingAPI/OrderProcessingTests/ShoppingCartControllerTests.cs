@@ -51,6 +51,21 @@ public class ShoppingCartControllerTests
             Assert.That(returnValue.Id, Is.EqualTo("123"));
         });
     }
+    
+    [Test]
+    public async Task CreateCart_WhenServiceThrowsException_ReturnsBadRequest()
+    {
+        const string userId = "testUser";
+        const string expectedExceptionMessage = "An error occurred";
+        _mockShoppingCartService.Setup(s => s.CreateCartAsync(It.IsAny<string>()))
+            .ThrowsAsync(new Exception(expectedExceptionMessage));
+        
+        var result = await _controller.CreateCart(userId);
+        
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult, Is.Not.Null, "The result should be a BadRequestObjectResult.");
+        Assert.That(badRequestResult.Value, Is.EqualTo(expectedExceptionMessage));
+    }
 
     [Test]
     public async Task GetCartByCartId_ReturnsOkObjectResult()
@@ -69,5 +84,56 @@ public class ShoppingCartControllerTests
         Assert.That(cart, Is.Not.Null);
         Assert.That(cart.Id, Is.EqualTo(cartId));
     }
-    // TODO remaining tests for controller actions
+    
+    [Test]
+    public async Task GetCartByUserId_ReturnsOkObjectResult()
+    {
+        const string userId = "123";
+        var expectedCart = new ShoppingCart { UserId = userId };
+        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
+            .ReturnsAsync(expectedCart);
+        
+        var result = await _controller.GetCartByUserId(userId);
+        
+        Assert.That(result, Is.InstanceOf<OkObjectResult>()); // Check type of result
+        var okResult = result as OkObjectResult; // Casting, to access value
+        Assert.That(okResult, Is.Not.Null);
+        var cart = okResult.Value as ShoppingCart;
+        Assert.That(cart, Is.Not.Null);
+        Assert.That(cart.UserId, Is.EqualTo(userId));
+    }
+    
+    [Test]
+    public async Task AddItemToCart_ReturnsOk()
+    {
+        const string cartId = "123";
+        var item = new CartItem { ProductId = "001", Quantity = 1 };
+
+        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
+            .Returns(Task.CompletedTask);
+
+        var result = await _controller.AddItemToCart(cartId, item);
+
+        Assert.That(result, Is.InstanceOf<OkResult>());
+    }
+    
+    [Test]
+    public async Task AddItemToCart_ReturnsBadRequestWithMessage()
+    {
+        const string cartId = "123";
+        var item = new CartItem { ProductId = "002", Quantity = 2 };
+        const string exceptionMessage = "An error occurred";
+
+        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
+            .ThrowsAsync(new Exception(exceptionMessage));
+        
+        var result = await _controller.AddItemToCart(cartId, item);
+        
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult, Is.Not.Null);
+        Assert.That(badRequestResult.Value, Is.EqualTo(exceptionMessage));
+    }
+    
+
 }

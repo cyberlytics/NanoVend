@@ -37,10 +37,6 @@ public class ShoppingCartController : ControllerBase
     public async Task<IActionResult> GetCartByCartId(string cartId)
     {
         var cart = await _shoppingCartService.GetCartByCartIdAsync(cartId);
-        if (cart == null)
-        {
-            return NotFound();
-        }
         return Ok(cart);
     }
 
@@ -48,11 +44,6 @@ public class ShoppingCartController : ControllerBase
     public async Task<IActionResult> GetCartByUserId(string userId)
     {
         var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
-        if (cart == null)
-        {
-            return NotFound();
-        }
-
         return Ok(cart);
     }
     

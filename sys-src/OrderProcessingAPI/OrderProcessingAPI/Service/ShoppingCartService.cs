@@ -83,8 +83,7 @@ public class ShoppingCartService : IShoppingCartService
 
         if (result.ModifiedCount == 0)
         {
-            // TODO: error handling 
+            throw new InvalidOperationException($"No shopping cart with ID {cartId} was found.");
         }
-
     }
 }

@@ -9,7 +9,6 @@ public class ShoppingCartServiceTests
 {
     private Mock<IMongoCollection<ShoppingCart>> _mockCollection;
     private ShoppingCartService _service;
-    
     private Mock<IFindFluent<ShoppingCart, ShoppingCart>> _mockFindFluent;
 
     [SetUp]
@@ -35,7 +34,7 @@ public class ShoppingCartServiceTests
         const string cartId = "507f1f77bcf86cd799439011";
         var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1, Price = 10.00m };
 
-        _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<OrderProcessingAPI.Models.ShoppingCart>>(), 
+        _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
                 It.IsAny<UpdateDefinition<ShoppingCart>>(),
                 It.IsAny<UpdateOptions>(),
                 It.IsAny<CancellationToken>()))
@@ -48,6 +47,23 @@ public class ShoppingCartServiceTests
             It.IsAny<UpdateDefinition<ShoppingCart>>(),
             It.IsAny<UpdateOptions>(),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+    
+    [Test]
+    public Task AddItemToCart_ThrowsInvalidOperation()
+    {
+        const string cartId = "507f1f77bcf86cd799439011";
+        var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1, Price = 10.00m };
+
+        _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
+                It.IsAny<UpdateDefinition<ShoppingCart>>(),
+                It.IsAny<UpdateOptions>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UpdateResult.Acknowledged(0, 0, null));
+        
+        var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddItemToCart(cartId, newItem));
+        Assert.That(ex.Message, Is.EqualTo($"No shopping cart with ID {cartId} was found."));
+        return Task.CompletedTask;
     }
     
     [Test]
