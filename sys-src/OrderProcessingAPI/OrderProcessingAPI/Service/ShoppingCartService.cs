@@ -69,6 +69,7 @@ public class ShoppingCartService : IShoppingCartService
     /// </summary>
     /// <param name="cartId">The id of the shopping cart to which the item should be added</param>
     /// <param name="newItem">The <see cref="CartItem"/> to be added to the shopping cart</param>
+    /// <exception cref="InvalidOperationException">If no shopping cart with the id was found</exception>
     public async Task AddItemToCart(string cartId, CartItem newItem)
     {
         // filter for the specific shopping cart
@@ -92,7 +93,7 @@ public class ShoppingCartService : IShoppingCartService
     /// </summary>
     /// <param name="cartId">The id of the shopping cart from which the item should be removed</param>
     /// <param name="itemId">The id of the <see cref="CartItem"/> to be removed from the shopping cart </param>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <exception cref="InvalidOperationException">If no item with id was found in the cart</exception>
     public async Task RemoveItemFromCart(string cartId, string itemId)
     {
         // filter for the specific shopping cart
@@ -107,6 +108,47 @@ public class ShoppingCartService : IShoppingCartService
         if (result.ModifiedCount == 0)
         {
             throw new InvalidOperationException($"No item with ID {itemId} was found in cart {cartId}.");
+        }
+    }
+    
+    /// <summary>
+    /// Updates the quantity of the item in the shopping cart. If the quantity is greater than 0, the new quantity will be set.
+    /// In case the quantity is 0, the item will be removed from the shopping cart.
+    /// </summary>
+    /// <param name="cartId">The id of the shopping cart, in which the item is</param>
+    /// <param name="itemId">The item whose quantity should be adjusted</param>
+    /// <param name="newQuantity">The new quantity of the item</param>
+    /// <exception cref="ArgumentException">If the quantity is set to less than 0</exception>
+    /// <exception cref="InvalidOperationException">If no item with the id was found in the cart or
+    /// no update was necessary</exception>
+    public async Task UpdateItemQuantity(string cartId, string itemId, int newQuantity)
+    {
+        if (newQuantity < 0)
+        {
+            throw new ArgumentException("Quantity cannot be less than 0", nameof(newQuantity));
+        }
+
+        // filter for the specific shopping cart
+        var filter = Builders<ShoppingCart>.Filter.Eq(c => c.Id, cartId);
+        UpdateDefinition<ShoppingCart> update;
+
+        if (newQuantity > 0)
+        {
+            // Update the quantity of the item if newQuantity is greater than 0
+            update = Builders<ShoppingCart>.Update.Set(c => c.Items[-1].Quantity, newQuantity);
+        }
+        else
+        {
+            // Remove the item from the cart if newQuantity is 0
+            update = Builders<ShoppingCart>.Update.PullFilter(c => c.Items, item => item.ProductId == itemId);
+        }
+        
+        // execute update statement to update database
+        var result = await _shoppingCartCollection.UpdateOneAsync(filter, update);
+
+        if (result.ModifiedCount == 0)
+        {
+            throw new InvalidOperationException($"No item with ID {itemId} found in cart {cartId}, or no update was necessary.");
         }
     }
 }

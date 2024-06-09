@@ -9,4 +9,5 @@ public interface IShoppingCartService
     Task<ShoppingCart> GetCartByUserIdAsync(string userId);
     Task AddItemToCart(string cartId, CartItem newItem);
     Task RemoveItemFromCart(string cartId, string productId);
+    Task UpdateItemQuantity(string cartId, string productId, int quantity);
 }

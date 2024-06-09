@@ -85,4 +85,33 @@ public class ShoppingCartController : ControllerBase
             return StatusCode(500, "An unexpected error occurred");
         }
     }
+    
+    [HttpPatch("{cartId}/items/{itemId}/quantity")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateItemQuantity(string cartId, string itemId, [FromBody] int newQuantity)
+    {
+        try
+        {
+            await _shoppingCartService.UpdateItemQuantity(cartId, itemId, newQuantity);
+            return Ok($"Updated quantity of item {itemId} in cart {cartId} to {newQuantity}");
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogError(ex, "Invalid quantity update attempt.");
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Failed to update item quantity.");
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected error occurred.");
+            return StatusCode(500, "An unexpected error occurred while updating item quantity.");
+        }
+    }
 }
