@@ -114,4 +114,26 @@ public class ShoppingCartController : ControllerBase
             return StatusCode(500, "An unexpected error occurred while updating item quantity.");
         }
     }
+    
+    [HttpDelete("{cartId}/items")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> ClearCart(string cartId)
+    {
+        try
+        {
+            await _shoppingCartService.ClearCart(cartId);
+            return Ok($"The cart {cartId} has been cleared.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to clear the cart.");
+            return StatusCode(500, "An unexpected error occurred while clearing the cart.");
+        }
+    }
 }
