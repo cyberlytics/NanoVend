@@ -5,6 +5,7 @@ using CatalogAPI;
 using CatalogAPI.Service;
 using NUnit.Framework;
 using CatalogAPI.Models;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework.Legacy;
@@ -30,14 +31,49 @@ public class ProductServiceTest
     }
     
     [Test]
+    public async Task GetProductSuccess()
+    {
+        // Arrange
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        var id = ObjectId.GenerateNewId();
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        
+        // Act
+        var result = await _service.GetProductAsync(id.ToString());
+        
+        // Assert
+        _mockDb.Verify(d => d.Get(It.IsAny<FilterDefinition<Product>>()), Times.Once);
+        Assert.That(product.Name == result.Name, "Name is equal");
+        Assert.That(product.Manufacturer == result.Manufacturer, "Manufacturer is equal");
+    }
+    
+    [Test]
+    public async Task GetProductFailure()
+    {
+        // Arrange
+        var id = "Invalid Id";
+        
+        // Act
+        // Assert
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.GetProductAsync(id));
+    }
+    
+    [Test]
     public async Task AddProductToCatalogSuccess()
     {
         // Arrange
-
         var name = "Test Product";
         var manufacturer = "Test Manufacturer";
         var description = "Test Description";
-        var price = 100;
+        var price = (uint) 100;
         
         // Act
         var result = await _service.CreateProductAsync(name, description, manufacturer, price);
@@ -70,13 +106,13 @@ public class ProductServiceTest
     }
     
     [Test]
-    public async Task AddProductToCatalogDupplicate()
+    public async Task AddProductToCatalogDuplicate()
     {
         // Arrange
         var name = "Test Product";
         var manufacturer = "Test Manufacturer";
         var description = "Test Description";
-        var price = 100;
+        uint price = 100;
         
         var product = new Product()
         {
@@ -93,21 +129,6 @@ public class ProductServiceTest
         Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateProductAsync(name, description, manufacturer, price));
     }
     
-    [TestCase(0)]
-    [TestCase(-1)]
-    public async Task AddProductToCatalogFailurePrice(int price)
-    {
-        // Arrange
-        var name = "Test Product";
-        var manufacturer = "Test Manufacturer";
-        var description = "Test Description";
-        
-        // Act
-        // Assert
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateProductAsync(name, description, manufacturer, price));
-        _mockDb.Verify(d => d.Get(It.IsAny<FilterDefinition<Product>>()), Times.Once);
-        _mockDb.Verify(d => d.Create(It.IsAny<Product>()), Times.Never);
-    }
     
     [TestCase(null)]
     [TestCase("")]
@@ -116,7 +137,7 @@ public class ProductServiceTest
         // Arrange
         var manufacturer = "Test Manufacturer";
         var description = "Test Description";
-        var price = 100;
+        uint price = 100;
         
         // Act
         // Assert

@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using CatalogAPI.Models;
 using CatalogAPI.Service;
-using System.Text.Json;
 
 namespace CatalogAPI.Controllers;
 
@@ -10,27 +9,55 @@ namespace CatalogAPI.Controllers;
 public class ProductController : ControllerBase
 {
     private readonly ILogger<ProductService> _logger;
-    private ProductService _productService;
-
-    public ProductController(ILogger<ProductService> logger)
+    private readonly IProductService _productService;
+    
+    public ProductController(ILogger<ProductService> logger, IProductService productService)
     {
         _logger = logger;
-        _productService = new ProductService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+        _productService = productService;
     }
     
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<Product>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<List<Product>> Get([FromQuery] string? name = null, [FromQuery] int? price = null, [FromQuery] string? manufacturer = null)
+    public async Task<IActionResult> Get([FromQuery] ProductParameter productParameters)
     {
-        return await _productService.GetProductsAsync(name, manufacturer, price);
+        _logger.LogInformation("Listed: "+productParameters.Listed.ToString()+"\n"+"minPrice: "+productParameters.MinPrice.ToString()+"\n"+"maxPrice: "+productParameters.MaxPrice.ToString()+"\n"+"Name: "+productParameters.Name+"\n"+"Manufacturer: "+productParameters.Manufacturer+"\n"+"Category: "+productParameters.Category+"\n");
+        try
+        {
+            var results = await _productService.GetProductsAsync(productParameters);
+            return Ok(results);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error getting products");
+            return BadRequest(e.Message); 
+        }
+    }
+
+    
+    [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProduct(string id)
+    {
+        try
+        {
+            var product = await _productService.GetProductAsync(id);
+            return Ok(product);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error getting product");
+            return NotFound(e.Message);
+        }
     }
     
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Post([FromBody] Product product)
+    public async Task<IActionResult> AddProduct([FromBody] Product product)
     {
         Product newProduct;
         try
@@ -43,15 +70,13 @@ public class ProductController : ControllerBase
         }
         try
         {
-            return CreatedAtAction(nameof(Post), newProduct);
+            return CreatedAtAction(nameof(AddProduct), newProduct);
         }
         catch (Exception e)
         {
-            if(e is InvalidOperationException || e is ObjectDisposedException || e is JsonException)
-            {
-                return BadRequest();
-            }
-            throw;
+            _logger.LogError(e, "Error creating product");
+            return BadRequest(e.Message);
         }
+        
     }
 }

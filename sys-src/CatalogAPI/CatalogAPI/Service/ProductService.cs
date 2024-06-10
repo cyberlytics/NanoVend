@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+
 namespace CatalogAPI.Service;
 
 using MongoDB.Driver;
@@ -7,9 +9,9 @@ using Models;
 public interface IProductService
 {
     Task<Product> CreateProductAsync(Product product);
-    Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, int? price);
-    Task<List<Product>> GetProductsAsync(string? name, string? manufacturer, int? price, bool listed = true);
+    Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, uint? price);
     Task<Product> GetProductAsync(string id);
+    Task<List<Product>> GetProductsAsync(ProductParameter productParameters);
 }
 public class ProductService: IProductService
 {
@@ -24,32 +26,62 @@ public class ProductService: IProductService
     {
         _products = dbLayer;
     }
-
-    public async Task<List<Product>> GetProductsAsync(string? name, string? manufacturer, int? price, bool listed = true)
+    
+    public async Task<List<Product>> GetProductsAsync(ProductParameter productParameters)
     {
         var filter = Builders<Product>.Filter.Empty;
-        if (name != null)
+        if (productParameters.Name != null)
         {
-            filter &= Builders<Product>.Filter.Eq("name", name);
+            filter &= Builders<Product>.Filter.Eq("name", productParameters.Name);
         }
-        if (manufacturer != null)
+        if (productParameters.Manufacturer != null)
         {
-            filter &= Builders<Product>.Filter.Eq("manufacturer", manufacturer);
+            filter &= Builders<Product>.Filter.Eq("manufacturer", productParameters.Manufacturer);
         }
-        if (price != null)
+        if (productParameters.Category != null)
         {
-            filter &= Builders<Product>.Filter.Eq("price", price);
+            filter &= Builders<Product>.Filter.Eq("category", productParameters.Category);
         }
-
-        filter &= Builders<Product>.Filter.Eq("listed", listed);
-
+        if (productParameters.Listed != null)
+        {
+            filter &= Builders<Product>.Filter.Eq("listed", productParameters.Listed);
+        }
+        if (productParameters.IsValidPriceRange())
+        {
+            if(productParameters.MaxPrice != 0 && productParameters.MaxPrice != null)
+            {
+                filter &= Builders<Product>.Filter.Lte("price", productParameters.MaxPrice);
+            }
+            if(productParameters.MinPrice != null)
+            {
+                filter &= Builders<Product>.Filter.Gte("price", productParameters.MinPrice);
+            }
+        }
+        else
+        {
+            throw new InvalidOperationException("Invalid price range");
+        }
         var result = await _products.Get(filter);
         return result;
     }
     
-    public async Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, int? price)
+    public async Task<Product> GetProductAsync(string id)
     {
-        var result = await GetProductsAsync(name, manufacturer, price);
+        bool canParse = ObjectId.TryParse(id, out var objectId);
+        if (!canParse)
+        {
+            throw new InvalidOperationException("Invalid id");
+        }
+        var filter = Builders<Product>.Filter.Eq("_id", objectId);
+        var result = await _products.Get(filter);
+        return result.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
+    }
+    
+    public async Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, uint? price)
+    {
+        //var result = await GetProductsAsync(name, manufacturer, price);
+        var result = await GetProductsAsync(new ProductParameter()
+            { Name = name, Manufacturer = manufacturer, MinPrice = price, MaxPrice = price });
         if (result !=null && result.Any())
         {
             throw new InvalidOperationException("Product already exists");
@@ -78,7 +110,7 @@ public class ProductService: IProductService
 
     public async Task<Product> CreateProductAsync(Product product)
     {
-        var result = await GetProductsAsync(product.Name, product.Manufacturer, product.Price);
+        var result = await GetProductsAsync(new ProductParameter(){Name = product.Name, Manufacturer = product.Manufacturer, MinPrice = product.Price, MaxPrice = product.Price});
         if (result !=null && result.Any())
         {
             throw new InvalidOperationException("Product already exists");
@@ -87,12 +119,5 @@ public class ProductService: IProductService
         product.Listed = true;
         await _products.Create(product);
         return product;
-    }
-    
-    public async Task<Product> GetProductAsync(string id)
-    {
-        var filter = Builders<Product>.Filter.Eq("_id", id);
-        var result = await _products.Get(filter);
-        return result.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
     }
 }

@@ -1,6 +1,11 @@
+using CatalogAPI.Service;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddScoped<IProductService>(provider => 
+    new ProductService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build()));
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
