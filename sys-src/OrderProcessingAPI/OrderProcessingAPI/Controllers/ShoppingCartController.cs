@@ -17,6 +17,11 @@ public class ShoppingCartController : ControllerBase
         _shoppingCartService = shoppingCartService;
     }
 
+    /// <summary>
+    /// Creates a new shopping cart for the given user
+    /// </summary>
+    /// <param name="userId">Id of the user</param>
+    /// <returns></returns>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(ShoppingCart))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -33,6 +38,11 @@ public class ShoppingCartController : ControllerBase
         }
     }
     
+    /// <summary>
+    ///  Gets the shopping cart with for given cartId
+    /// </summary>
+    /// <param name="cartId">Id of the cart</param>
+    /// <returns></returns>
     [HttpGet("{cartId}")]
     public async Task<IActionResult> GetCartByCartId(string cartId)
     {
@@ -40,6 +50,11 @@ public class ShoppingCartController : ControllerBase
         return Ok(cart);
     }
 
+    /// <summary>
+    /// Gets the shopping cart for the given userId
+    /// </summary>
+    /// <param name="userId">Id of the user to which the cart belongs to</param>
+    /// <returns></returns>
     [HttpGet("{userId}")]
     public async Task<IActionResult> GetCartByUserId(string userId)
     {
@@ -47,6 +62,12 @@ public class ShoppingCartController : ControllerBase
         return Ok(cart);
     }
     
+    /// <summary>
+    /// Adds an item to the shopping cart
+    /// </summary>
+    /// <param name="cartId">Id of the cart to which the item will be added</param>
+    /// <param name="item">Item to be added</param>
+    /// <returns></returns>
     [HttpPost("{cartId}/items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -63,6 +84,12 @@ public class ShoppingCartController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Removes an item from the shopping cart
+    /// </summary>
+    /// <param name="cartId">Id of the cart from which the item will be removed</param>
+    /// <param name="itemId">Id of the item to be removed</param>
+    /// <returns></returns>
     [HttpDelete("{cartId}/items/{itemId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -86,6 +113,13 @@ public class ShoppingCartController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Updates the quantity of an item in the shopping cart
+    /// </summary>
+    /// <param name="cartId">Id if the cart in which the item is</param>
+    /// <param name="itemId">Id of the item</param>
+    /// <param name="newQuantity">New quantity of the item</param>
+    /// <returns></returns>
     [HttpPatch("{cartId}/items/{itemId}/quantity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -115,6 +149,11 @@ public class ShoppingCartController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Clears the shopping cart by removing all items from it
+    /// </summary>
+    /// <param name="cartId">Id of the shopping cart to be cleared</param>
+    /// <returns></returns>
     [HttpDelete("{cartId}/items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

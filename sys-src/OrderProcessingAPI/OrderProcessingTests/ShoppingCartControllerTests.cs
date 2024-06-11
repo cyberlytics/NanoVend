@@ -188,4 +188,131 @@ public class ShoppingCartControllerTests
             Assert.That(objectResult?.Value, Is.EqualTo(unexpectedErrorMessage));
         });
     }
+    
+    [Test]
+    public async Task UpdateItemQuantity_WhenSuccessful_ReturnsOk()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
+        const int newQuantity = 2;
+
+        _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
+            .Returns(Task.CompletedTask);
+        
+        var result = await _controller.UpdateItemQuantity(cartId, itemId, newQuantity);
+        
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var okResult = result as OkObjectResult;
+        Assert.That(okResult?.Value, Is.EqualTo($"Updated quantity of item {itemId} in cart {cartId} to {newQuantity}"));
+    }
+    
+    [Test]
+    public async Task UpdateItemQuantity_WhenItemNotFound_ReturnsNotFound()
+    {
+        const string cartId = "cart123";
+        const string itemId = "itemNotFound";
+        const int newQuantity = 2;
+
+        _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
+            .Throws(new InvalidOperationException("Item not found"));
+
+        var result = await _controller.UpdateItemQuantity(cartId, itemId, newQuantity);
+        
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        var notFoundResult = result as NotFoundObjectResult;
+        Assert.That(notFoundResult?.Value, Is.EqualTo("Item not found"));
+    }
+    
+    [Test]
+    public async Task UpdateItemQuantity_WhenQuantityIsLessThanZero_ReturnsBadRequest()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
+        const int newQuantity = -1;
+
+        _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
+            .Throws(new ArgumentException("Quantity cannot be less than 0"));
+        
+        var result = await _controller.UpdateItemQuantity(cartId, itemId, newQuantity);
+        
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult?.Value, Is.EqualTo("Quantity cannot be less than 0"));
+    }
+    
+    [Test]
+    public async Task UpdateItemQuantity_ReturnsInternalServerError()
+    {
+        const string cartId = "cart123";
+        const string itemId = "item123";
+        const int newQuantity = 0;
+
+        const string errMsg = "An unexpected error occurred while updating item quantity.";
+
+        _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
+            .Throws(new Exception(errMsg));
+        
+        var result = await _controller.UpdateItemQuantity(cartId, itemId, newQuantity);
+        
+        Assert.That(result, Is.InstanceOf<ObjectResult>());
+        var objectResult = result as ObjectResult;
+        Assert.Multiple(() =>
+        {
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+            Assert.That(objectResult?.Value, Is.EqualTo(errMsg));
+        });
+    }
+    
+    [Test]
+    public async Task ClearCart_WhenSuccessful_ReturnsOk()
+    {
+        const string cartId = "cart123";
+
+        _mockShoppingCartService.Setup(s => s.ClearCart(cartId)).Returns(Task.CompletedTask);
+        
+        var result = await _controller.ClearCart(cartId);
+
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var okResult = result as OkObjectResult;
+        Assert.That(okResult?.Value, Is.EqualTo($"The cart {cartId} has been cleared."));
+    }
+    
+    [Test]
+    public async Task ClearCart_WhenCartNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        const string cartId = "nonexistentCart";
+
+        _mockShoppingCartService.Setup(s => s.ClearCart(cartId))
+            .Throws(new InvalidOperationException("No shopping cart with ID was found to clear."));
+
+        // Act
+        var result = await _controller.ClearCart(cartId);
+
+        // Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        var notFoundResult = result as NotFoundObjectResult;
+        Assert.That(notFoundResult?.Value, Is.EqualTo("No shopping cart with ID was found to clear."));
+    }
+
+    [Test]
+    public async Task ClearCart_ReturnsInternalServerError()
+    {
+        const string cartId = "cart123";
+
+        const string errMsg = "An unexpected error occurred while clearing the cart.";
+
+        _mockShoppingCartService.Setup(s => s.ClearCart(cartId))
+            .Throws(new Exception(errMsg));
+        
+        var result = await _controller.ClearCart(cartId);
+        
+        Assert.That(result, Is.InstanceOf<ObjectResult>());
+        var objectResult = result as ObjectResult;
+        Assert.Multiple(() =>
+        {
+            Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
+            Assert.That(objectResult?.Value, Is.EqualTo(errMsg));
+        });
+    }
 }
