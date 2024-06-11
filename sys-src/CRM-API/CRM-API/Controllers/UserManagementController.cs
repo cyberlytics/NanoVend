@@ -13,6 +13,15 @@ namespace NV_CRM_Service.Controllers;
 [Route("[controller]")]
 public class UserManagementController: ControllerBase
 {
+    private readonly ICreateUserCommandHandler _createUserCommandHandler;
+    private readonly ILoginCommandHandler _loginCommandHandler;
+
+    public UserManagementController(ICreateUserCommandHandler createUserCommandHandler, ILoginCommandHandler loginCommandHandler)
+    {
+        _createUserCommandHandler = createUserCommandHandler;
+        _loginCommandHandler = loginCommandHandler;
+    }
+    
     /// <summary>
     /// Generate a Session ID
     /// </summary>
@@ -22,7 +31,7 @@ public class UserManagementController: ControllerBase
     public async Task<IActionResult> GetSessionId(CancellationToken cancellationToken = default)
     {
         var handler = new GetSessionIdQueyHandler();
-        var ret = handler.handle();
+        var ret = await handler.handle();
         return Ok(ret);
     }
     
@@ -40,10 +49,9 @@ public class UserManagementController: ControllerBase
         CancellationToken cancellationToken = default)
     {
         var command = new CreateUserCommand(dto);
-        var handler = new CreateUserCommandHandler();
         try
         {
-            var ret = handler.handle(command, sessionId);
+            var ret = await _createUserCommandHandler.handle(command, sessionId);
             return Created(new Uri("about:blank"), ret);
         }
         catch (ArgumentException e)
@@ -66,10 +74,9 @@ public class UserManagementController: ControllerBase
         CancellationToken cancellationToken = default)
     {
         var command = new LoginCommand(dto);
-        var handler = new LoginCommandHandler();
         try
         {
-            var ret = handler.handle(command, sessionId);
+            var ret = await _loginCommandHandler.handle(command, sessionId);
             return Created(new Uri("about:blank"), ret);
         }
         catch (Exception e)

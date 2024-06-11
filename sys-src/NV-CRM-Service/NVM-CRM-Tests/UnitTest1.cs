@@ -1,4 +1,4 @@
-namespace CRM_API_Test;
+namespace NVM_CRM_Tests;
 
 public class UnitTest1
 {

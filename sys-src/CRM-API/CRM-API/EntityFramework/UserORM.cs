@@ -38,17 +38,21 @@ public class UserORM
         return user;
     }
 
-    public LoginSession CreateSession(Guid userId, Guid sessionId)
+    public LoginSession CreateSession(Guid userId, Guid sessionId, User.Role role)
     {
         var session = new LoginSession()
         {
             UserId = userId,
-            SessionId = sessionId
+            SessionId = sessionId,
+            Role = role
         };
         _sessions.InsertOne(session);
         return session;
     }
-
-
-
+    
+    public LoginSession CreateSession(LoginSession session)
+    {
+        _sessions.InsertOne(session);
+        return session;
+    }
 }
