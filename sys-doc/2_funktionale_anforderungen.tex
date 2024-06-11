@@ -1,40 +1,378 @@
 \section{Funktionale Anforderungen}
 Im Folgenden werden die bereitzustellenden Funktionalitäten der Software näher definiert.
+
 \subsection{Kundenverwaltung}
+
+\customsubsubsection{KV}{Benutzerverwaltung}
+
+%\paragraph{Erstellen eines neuen Benutzerkontos}
+\customparagraph{Erstellen eines neuen Benutzerkontos}
+\label{para:konto_Erstellen}
+Der Benutzer gibt persönliche Informationen wie Name, E-Mail-Adresse und Telefonnummer an, um ein neues Konto zu erstellen. Das System validiert die Eingaben und stellt sicher, dass die E-Mail-Adresse noch nicht registriert ist. Nach erfolgreicher Anmeldung erhält der Benutzer Zugriff auf sein Benutzerprofil.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Gültige persönliche Daten eingegeben (Name, E-Mail, Telefonnummer)
+\item Validierung ob E-Mail-Adresse noch nicht registriert
+\item Erfolgsmeldung und Zugriff auf Benutzerprofil nach Anmeldung
+\end{itemize}
+
+\customparagraph{Aktualisieren von Benutzerprofilen}
+\label{para:profil_Aktualisieren}
+Bestehende Benutzer können ihre Profilinformationen und Kontaktdaten jederzeit ändern. Dazu gehören Name, E-Mail-Adresse, Telefonnummer und andere persönliche Details. Das System speichert die aktualisierten Informationen und bestätigt die Änderungen dem Benutzer.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Benutzer kann alle Profilinformationen bearbeiten
+\item Änderungen werden gespeichert
+\item Bestätigungsmeldung für Benutzer nach Aktualisierung
+\end{itemize}
+
+\customparagraph{Zurücksetzen von Benutzerpasswörtern}
+\label{para:passwort_reset}
+Wenn ein Benutzer sein Passwort vergisst oder verliert, kann er den Prozess zum Zurücksetzen des Passworts initiieren. Nach Verifizierung der Identität, z.B. durch eine Bestätigungs-E-Mail, kann der Benutzer ein neues Passwort festlegen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Initiierung des Passwort-Resets durch Benutzer
+\item Identitätsverifizierung per E-Mail
+\item Möglichkeit für Benutzer, neues Passwort festzulegen
+\end{itemize}
+
+\customsubsubsection{KV}{Addressverwaltung}
+
+\customparagraph{Hinzufügen von Rechnungs- und Lieferadressen}
+\label{para:adressen_hinzufuegen}
+Benutzer können neue Rechnungs- und Lieferadressen zu ihrem Profil hinzufügen. Das System erfasst alle erforderlichen Adressdaten wie Straße, Stadt, Bundesland/Provinz, Postleitzahl und Land. Die neuen Adressen werden für zukünftige Bestellungen gespeichert.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Erfassung aller Adressdatenfelder (Straße, Stadt, Bundesland/Provinz, PLZ, Land)
+\item Neue Adressen werden im Benutzerprofil gespeichert
+\item Neue Adressen stehen für zukünftige Bestellungen zur Verfügung
+\end{itemize}
+
+\customparagraph{Aktualisieren von Adressen}
+\label{para:adressen_aktualisieren}
+Bestehende Rechnungs- und Lieferadressen können von Benutzern bearbeitet und aktualisiert werden. Änderungen an den Adressdaten werden im Benutzerprofil gespeichert und stehen für die nächste Bestellung zur Verfügung.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Bestehende Adressen können bearbeitet werden
+\item Geänderte Adressdaten werden aktualisiert
+\item Aktualisierte Adressen für nächste Bestellung verfügbar
+\end{itemize}
+
+\customparagraph{Festlegen von Standardadressen}
+\label{para:adresse_standard}
+Benutzer können eine Standardrechnungs- und eine Standardlieferadresse auswählen. Bei neuen Bestellungen werden diese Adressen vorausgefüllt, um den Checkout-Prozess zu beschleunigen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Benutzer kann Standard-Rechnungs- und Lieferadresse auswählen
+\item Standardadressen werden bei neuen Bestellungen vorausgefüllt
+\item Beschleunigter Checkout-Prozess durch Vorausfüllen
+\end{itemize}
+
+\customsubsubsection{KV}{Zahlungsoptionen}
+
+\customparagraph{Hinzufügen von Zahlungsmethoden}
+\label{para:zahlung_hinzufuegen}
+Benutzer können neue Zahlungsmethoden wie Kreditkarten oder PayPal-Konten zu ihrem Profil hinzufügen. Das System erfasst alle erforderlichen Informationen wie Kartentyp, Kartennummer, Ablaufdatum und Sicherheitscode. Die Zahlungsdaten werden sicher gespeichert.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Erfassung aller Zahlungsdatenfelder (Kartentyp, -nummer, Ablaufdatum, Sicherheitscode)
+\item Sichere Speicherung der Zahlungsdaten
+\item Neue Zahlungsmethoden im Benutzerprofil verfügbar
+\end{itemize}
+
+\customparagraph{Aktualisieren von Zahlungsmethoden}
+\label{para:zahlung_aktualisieren}
+Bestehende Zahlungsmethoden können von Benutzern bearbeitet und aktualisiert werden. Änderungen an den Zahlungsdaten wie abgelaufene Kreditkarten werden im Benutzerprofil gespeichert.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Bearbeitung bestehender Zahlungsmethoden möglich
+\item Aktualisierte Zahlungsdaten werden gespeichert
+\item Aktualisierte Zahlungsmethoden im Profil verfügbar
+\end{itemize}
+
+\customparagraph{Festlegen einer Standardzahlungsmethode}
+\label{para:zahlung_standard}
+Benutzer können eine Standardzahlungsmethode auswählen. Diese wird beim Checkout-Prozess vorausgewählt, um die Zahlung zu beschleunigen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Benutzer kann Standardzahlungsmethode auswählen
+\item Standardmethode beim Checkout vorausgewählt
+\item Beschleunigter Checkout durch Vorauswahl
+\end{itemize}
+
+\customsubsubsection{KV}{Bewertungen und Feedback}
+
+\customparagraph{Abgeben von Produktbewertungen}
+\label{para:produktbewertung_abgeben}
+Nach einem Kauf können Benutzer Produktbewertungen und Rezensionen abgeben. Sie haben die Möglichkeit, eine Sternebewertung sowie einen ausführlichen Textkommentar zu hinterlassen, um ihre Erfahrungen mit dem Produkt zu teilen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Benutzer kann Sternebewertung abgeben (1-5 Sterne)
+\item Benutzer kann ausführlichen Textkommentar schreiben
+\item Bewertung und Kommentar werden gespeichert
+\end{itemize}
+
+\customparagraph{Anzeigen von Produktbewertungen}
+\label{para:produktbewertung_anzeigen}
+Auf den Produktdetailseiten werden die von Benutzern abgegebenen Bewertungen und Rezensionen angezeigt. Dies umfasst die durchschnittliche Sternebewertung, eine Aufschlüsselung der Bewertungen nach Sternen sowie die einzelnen Textkommentare.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Durchschnittliche Sternebewertung wird angezeigt
+\item Aufschlüsselung der Bewertungen nach Sternen wird angezeigt
+\item Alle Textkommentare der Benutzer werden angezeigt
+\end{itemize}
+
 \subsection{Produktverwaltung}
+
+\customsubsubsection{PV}{Warenkatalog}
+
+\customparagraph{Produkt zum Katalog hinzufügen}
+\label{para:produkt_hinzufuegen_katalog}
+Ein Systemadministrator fügt einen neuen Artikel zum Katalog hinzu. Dabei kann er für einen Artikel Attribute, Kategorie, Preis und eine Beschreibung definieren und zugleich den initialen Bestand setzen. Das System vergibt daraufhin automatisch einen einzigartigen Index.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Es werden alle relevanten Felder angeboten
+\item Der neue Artikel ist nach dem Speichern abrufbar
+\end{itemize}
+\customparagraph{Produkt aus Katalog entfernen}
+\label{para:produkt_entfernen_katalog}
+Ein Systemadministrator entfernt einen Artikel aus dem Katalog. Vor dem Löschen wird der Nutzer nach einer Bestätigung gefragt, um ein versehentliches Löschen zu verhindern. Die Anzal des Artikels in Inventar wird auf null gesetzt. Der Artikel wird aus allen Warenkörben entfernt. 
+System vergibt daraufhin automatisch einen einzigartigen Index.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Vor dem Löschen erfolgt die Nachfrage der zur Bestätigung
+\item Nach dem Löschen ist der Artikel nicht mehr abrufbar
+\item Der Artikel ist nach dem Löschen in keinem Warenkorb mehr vorhanden
+\end{itemize}
+\customparagraph{Artikel bearbeiten}
+\label{para:artikel_bearbeiten}
+Das System bietet die Möglichkeit Attribute, Beschreibung, Kategorie und Preis eines Produkts zu verändern.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Bearbeitung der bestehenden Felder ist möglich
+\item Nach Speichern werden die Änderungen sichtbar
+\item Nach Speichern wird der veränderte Artikel zurückgegeben
+\end{itemize}
+\customparagraph{Filterung}
+\label{para:artikel_filter}
+Um eine Suche einzugrenzen, können die Artikel  auf Basis der Kategorie, der Attribute oder Freitextsuche der Beschreibung gefiltert werden.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Bei einer Filterung werden nur noch die Artikel zurückgegeben, die die Filter erfüllen
+\item Sollte kein Artikel den Filter erfüllen, wird ein entsprechender Text zurückgegeben
+\end{itemize}
+\customparagraph{Artikel abrufen}
+\label{para:artikel_abrufen}
+Über einen Index kann für einen Artikel alle Informationen abgerufen werden
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Der dem Index entsprechende Artikel wird bei der Abfrage zurückgegeben
+\end{itemize}
+\customparagraph{Abrufen von Produktbewertungen}
+\label{para:produktbewertungen_abrufen}
+Die abgegebenen Bewertungen für ein Produkt können zusammen mit den anderen Produktinformationen über den Index abgerufen werden
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Alle dem Artikel zugeordneten Bewertungen werden bei der Abfrage zurückgegeben
+\item Die Bewertungen werden nur hinzugefügt, wenn das vom Nutzer auch erwünscht ist
+\end{itemize}
+\customsubsubsection{PV}{Inventar}
+
+\customparagraph{Bestand einsehen}
+\label{para:bestand_einsehen}
+Für gegebene Produkte, kann der aktuelle Bestand im Inventar abgerufen werden. 
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Der Bestand für den gewünschten Artikel wird korrekt zurückgegeben
+\end{itemize}
+\customparagraph{Bestand bearbeiten}
+\label{para:bestand_bearbeiten}
+Für ein gegebenes Produkt kann der Bestand im Inventar reduziert oder erhöht werden
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+\item Der Bestand für einen bestimmten Artikel kann sowohl erhöht als auch erniedrigt werden
+\item Soll der Bestand auf Null gesetzt werden, ist eine zusätzliche Bestätigung notwendig
+\end{itemize}
 \subsection{Bestellabwicklung}
-\subsubsection{Verwaltung des Warenkorbs}
-\paragraph{Produkt zum Warenkorb hinzufügen}
-Der Kunde wählt ein Produkt aus und fügt es seinem digitalen Warenkorb hinzu. Dabei werden Produktdetails wie Größe, Farbe und Menge spezifiziert. Der Warenkorb aktualisiert sich automatisch, um die hinzugefügten Produkte und den neuen Gesamtpreis widerzuspiegeln.
-\paragraph{Produkt aus Warenkorb entfernen}
-Der Kunde kann jedes Produkt aus seinem Warenkorb entfernen. Nach einer Bestätigung seitens des Kunden wird das gewählte Produkt aus dem Warenkorb gelöscht. Dies aktualisiert die Liste der Produkte sowie den Gesamtpreis im Warenkorb.
-\paragraph{Produktanzahl ändern}
-Der Kunde kann die Anzahl der Produkte im Warenkorb erhöhen oder verringern. Dadurch werden sowohl die Liste der Produkte als auch der Gesamtpreis im Warenbkorb aktualisiert. Insofern die Menge eines Produktes auf '0' gesetzt wird, wird der entsprechende Artikel automatisch aus dem Warenkorb entfernt. Falls der Kunde mehr als gelagert bestellt, wird er auf dadurch entstehende Lieferverzögerungen hingewiesen.
-\paragraph{Warenkorb anzeigen}
-Der Kunde hat die Möglichkeit, jederzeit während seines Einkaufs seinen aktuellen Warenkorb einzusehen. Das System zeigt eine detaillierte Liste aller Artikel im Warenkorb an, einschließlich der Produktbilder (insofern vorhanden), Beschreibungen, ausgewählten Optionen (wie Größe und Farbe), Mengen und Einzelpreisen. Zusätzlich wird der Gesamtpreis berechnet, der alle Einzelpreise, eventuelle Rabatte, Steuern und geschätzte Versandkosten umfasst. Der Kunde kann von dieser Ansicht aus Artikel hinzufügen oder entfernen, Mengen ändern oder direkt zum Checkout-Prozess übergehen.
-\paragraph{Warenkorb leeren}
-Dem Kunden solles ermöglicht werden, alle Artikel aus seinem Warenkorb mit einer einzigen Aktion zu entfernen. Das System fordert den Kunden zur Bestätigung auf, um versehentliches Löschen zu vermeiden. Nach Bestätigung entfernt das System alle Produkte aus dem Warenkorb und zeigt eine Nachricht an, dass der Warenkorb jetzt leer ist. Dies kann nützlich sein, wenn der Kunde seine Meinung ändert oder neu starten möchte, ohne einzelne Artikel manuell entfernen zu müssen.
-\subsubsection{Verwaltung der Versandarten}
-\paragraph{Versandoption wählen}
-Im Checkout-Prozess kann der Kunde aus einer Liste von verfügbaren Versandoptionen wählen. Diese Optionen können Standardversand, Expressversand oder Selbstabholung umfassen. Das System zeigt die Kosten und geschätzte Lieferzeit für jede Option an, damit der Kunde eine informierte Entscheidung treffen kann.
-\paragraph{Versandkosten berechnen}
-Nachdem der Kunde eine Versandoption ausgewählt hat, berechnet das System automatisch die Versandkosten basierend auf Faktoren wie Gewicht und Größe der Produkte, Entfernung zum Lieferort und gewählter Versandart. Diese Kosten werden transparent im Checkout-Prozess dargestellt und zur Gesamtsumme der Bestellung hinzugefügt.
-\paragraph{Lieferzeit schätzen}
-Das System bietet dem Kunden eine Schätzung der Lieferzeit, basierend auf der ausgewählten Versandmethode und anderen Faktoren wie Lagerbestand und Entfernung. Diese Informationen helfen dem Kunden, die beste Versandoption basierend auf seinen Bedürfnissen zu wählen.
-\subsubsection{Erstellung der Bestellung}
-\paragraph{Bestellung abschließen}
-Der Kunde schließt den Kaufprozess ab, indem er alle erforderlichen Informationen (wie Lieferadresse, Zahlungsinformationen und gewünschte Versandart) eingibt und den Kauf bestätigt. Das System prüft die Eingaben auf Vollständigkeit und Richtigkeit, verarbeitet die Zahlung im Anschluss und registriert danach die Bestellung in der Datenbank.
-\paragraph{Bestelldetails prüfen}
-Vor dem Abschluss der Bestellung erhält der Kunde eine Übersichtsseite, auf der alle Details seiner bevorstehenden Bestellung aufgelistet sind. Dies beinhaltet Produkte, Mengen, Preise, die gewählte Versandoption, die Lieferadresse und die Zahlungsweise. Der Kunde hat die Möglichkeit, alle Angaben zu überprüfen und bei BedarfKorrekturen oder Änderungen vorzunehmen.
-\paragraph{Bestellstatus überwachen}
-Nachdem die Bestellung aufgegeben wurde, kann der Kunde den Fortschritt seiner Bestellung verfolgen. Das System bietet eine Statusanzeige, die den aktuellen Zustand der Bestellungen widerspiegelt, wie „in Bearbeitung“, „Versandt“, „Zugestellt“ oder „Storniert“.
-\paragraph{Bestellbestätigung erhalten} 
-Unmittelbar nach der Aufgabe der Bestellung sendet das System automatisch eine Bestellbestätigung an die vom Kunden angegebene E-Mail-Adresse. Diese Bestätigung enthält alle wesentlichen Informationen zur Bestellung, einschließlich einer Auftragsnummer, einer Zusammenfassung der gekauften Artikel, der Gesamtkosten, der Liefer- und Zahlungsinformationen sowie Hinweise zum weiteren Vorgehen oder zur Kontaktaufnahme bei Fragen.
-\subsubsection{Erstellung der Rechnung}
-\paragraph{Rechnung generieren}
-Nachdem der Kunde seine Bestellung bestätigt und den Kauf abgeschlossen hat, generiert das System automatisch eine Rechnung. Diese Rechnung enthält detaillierte Informationen zu den gekauften Produkten, deren Einzelpreisen, der gewählten Versandart mit Kosten, angewandten Rabatten, der Mehrwertsteuer und der Gesamtsumme.
-\paragraph{Rechnung herunterladen}
+
+\customsubsubsection{BA}{Verwaltung des Warenkorbs}
+
+\customparagraph{Produkt zum Warenkorb hinzufügen}
+\label{para:produkt_hinzufuegen_warenkorb}
+Der Kunde wählt ein Produkt aus und fügt es seinem digitalen Warenkorb hinzu. Dabei werden Produktdetails (Größe, Farbe und Menge) spezifiziert. Der Warenkorb aktualisiert sich automatisch, um die hinzugefügten Produkte und den neuen Gesamtpreis widerzuspiegeln
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Produktdetails: Größe, Farbe und Menge wurden festgelegt
+    \item Warenkorb aktualisiert sich automatisch
+\end{itemize}
+
+\customparagraph{Produkt aus Warenkorb entfernen}
+\label{para:produkt_entfernen_warenkorb}
+Der Kunde kann jedes Produkt aus seinem Warenkorb entfernen. Nach einer Bestätigung seitens des Kunden wird das gewählte Produkt aus dem Warenkorb gelöscht. Dies aktualisiert die Liste der Produkte sowie den Gesamtpreis im Warenkorb. 
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Produkt ist nicht mehr im Warenkorb enthalten
+    \item Warenkorb aktualisiert sich automatisch
+\end{itemize}
+
+\customparagraph{Produktanzahl ändern}
+\label{para:produktanzahl_bearbeiten_warenkorb}
+Der Kunde kann die Anzahl der Produkte im Warenkorb erhöhen oder verringern. Dadurch werden sowohl die Liste der Produkte als auch der Gesamtpreis im Warenbkorb aktualisiert. Insofern die Menge eines Produktes auf null gesetzt wird, wird der entsprechende Artikel automatisch aus dem Warenkorb entfernt. Falls der Kunde mehr als gelagert bestellt, wird er auf dadurch entstehende Lieferverzögerungen hingewiesen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Produktmenge ändert sich gemäß Benutzereingabe
+    \item Warenkorb und Gesamtpreis aktualisieren sich automatisch
+    \item Produkt aus Warenkorb entfernen, falls Menge auf null gesetzt wird
+    \item Hinweis, falls mehr als gelagert bestellt wird
+\end{itemize}
+
+\customparagraph{Warenkorb anzeigen}
+\label{para:warenkorb_anzeigen}
+Der Kunde hat die Möglichkeit, jederzeit während seines Einkaufs seinen aktuellen Warenkorb einzusehen. Das System zeigt eine detaillierte Liste aller Artikel im Warenkorb an, einschließlich der Produktbilder (insofern vorhanden), Beschreibungen, Größe, Farbe, Mengen und Einzelpreisen. Zusätzlich wird der Gesamtpreis berechnet, der alle Einzelpreise, eventuelle Rabatte, Steuern und geschätzte Versandkosten umfasst. Der Kunde kann von dieser Ansicht aus Artikel hinzufügen oder entfernen, Mengen ändern oder direkt zum Checkout-Prozess übergehen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Anzeige aller Artikel inklusive Beschreibungen, Größe, Farbe, Menge und Einzelpreise
+    \item Anzeige des Gesamtpreises in Abhängigkeit aller Einzelpreise, Rabatte, Steuern und Versandkosten
+\end{itemize}
+
+\customparagraph{Warenkorb leeren}
+\label{para:warenkorb_leeren}
+Dem Kunden soll es ermöglicht werden, alle Artikel aus seinem Warenkorb mit einer einzigen Aktion zu entfernen. Das System fordert den Kunden zur Bestätigung auf, um versehentliches Löschen zu vermeiden. Nach Bestätigung entfernt das System alle Produkte aus dem Warenkorb und zeigt eine Nachricht an, dass der Warenkorb jetzt leer ist. Dies kann nützlich sein, wenn der Kunde seine Meinung ändert oder neu starten möchte, ohne einzelne Artikel manuell entfernen zu müssen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Aktion muss bestätigt werden
+    \item Aktion leert den Warenkorb vollständig
+    \item Warenkorb aktualisiert sich automatisch
+\end{itemize}
+
+\customsubsubsection{BA}{Verwaltung der Versandarten}
+
+\customparagraph{Versandoption wählen}
+\label{para:versandoption_waehlen}
+Im Checkout-Prozess kann der Kunde aus einer Liste von verfügbaren Versandoptionen wählen. Die verfügbaren Optionen sind: Standardversand, Expressversand und Selbstabholung. Das System zeigt die Kosten und geschätzte Lieferzeit für jede Option an, damit der Kunde eine informierte Entscheidung treffen kann.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Anzeige der verfügbaren Versandsoptionen
+    \item Anzeige der Versandskosten für die ausgewählte Option
+    \item Anzeige der geschätzten Lieferzeit für die ausgewählte Option
+\end{itemize}
+
+\customparagraph{Versandkosten berechnen}
+\label{para:versandkosten_berechnen}
+Bei Auswahl einer Versandsoption, berechnet das System automatisch die Versandkosten basierend auf Gewicht und Größe der Produkte, Entfernung zum Lieferort und gewählter Versandart. Diese Kosten werden transparent im Checkout-Prozess dargestellt und zur Gesamtsumme der Bestellung hinzugefügt.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Berücksichtigung des Gewichts
+    \item Berücksichtigung der Größe
+    \item Berücksichtigung der Entfernung
+    \item Berücksichtigung der Versandart
+\end{itemize}
+
+\customparagraph{Lieferzeit schätzen}
+\label{para:lieferzeit_schaetzen}
+Das System bietet dem Kunden eine Schätzung der Lieferzeit, basierend auf der ausgewählten Versandmethode, Lagerbestand und Entfernung. Diese Informationen helfen dem Kunden, die beste Versandoption basierend auf seinen Bedürfnissen zu wählen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Berücksichtigung der Versandmethode
+    \item Berücksichtigung des Lagerbestands
+    \item Berücksichtigung der Entfernung
+\end{itemize}
+
+\customsubsubsection{BA}{Erstellung der Bestellung}
+
+\customparagraph{Bestellung abschließen}
+\label{para:bestellung_abschliessen}
+Der Kunde schließt den Kaufprozess ab, indem er Lieferadresse, Zahlungsinformationen und gewünschte Versandart eingibt und den Kauf bestätigt. Das System prüft die Eingaben auf Vollständigkeit und Richtigkeit, verarbeitet die Zahlung im Anschluss und registriert danach die Bestellung in der Datenbank.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Prüfung der Lieferadresse
+    \item Prüfung der Zahlungsinformationen
+    \item Prüfung der Versandart
+    \item Registrierung der Bestellung in der Datenbank
+\end{itemize}
+
+\customparagraph{Bestelldetails prüfen}
+\label{para:bestelldetails_pruefen}
+Vor dem Abschluss der Bestellung erhält der Kunde eine Übersichtsseite, auf der alle Details seiner bevorstehenden Bestellung aufgelistet sind. Dies beinhaltet Produkte, Mengen, Preise, die gewählte Versandoption, die Lieferadresse und die Zahlungsweise. Der Kunde hat die Möglichkeit, alle Angaben zu überprüfen und bei Bedarf Korrekturen oder Änderungen vorzunehmen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Anzeige aller Produkte der Bestellung, deren Mengen und deren Preise
+    \item Anzeige der Lieferadresse und der gewählten Versandoption
+    \item Anzeige der Zahlungsweise
+    \item Möglichkeit Angaben zu korrigieren
+\end{itemize}
+
+\customparagraph{Bestellbestätigung erhalten}
+\label{para:bestellbestaetigung_erhalten}
+Unmittelbar nach der Aufgabe der Bestellung sendet das System automatisch eine Bestellbestätigung an die vom Kunden angegebene E-Mail-Adresse. Diese Bestätigung enthält eine Zusammenfassung der gekauften Artikel (siehe \ref{para:bestelldetails_pruefen}), eine Auftragsnummer, die Gesamtkosten, die Liefer- und Zahlungsinformationen sowie Hinweise zur Kontaktaufnahme bei Fragen.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item E-Mail wird versendet
+    \item Bestelldetails gemäß \ref{para:bestelldetails_pruefen} werden dargestellt
+    \item Auftragsnummer wird dargestellt
+    \item Gesamtkosten und Liefer- und Zahlungsinformationen werden dargestellt
+    \item Hinweise zur Kontaktaufnahme werden dargestellt
+\end{itemize}
+
+\customsubsubsection{BA}{Erstellung der Rechnung}
+
+\customparagraph{Rechnung generieren}
+\label{para:rechnung_generieren}
+Nachdem der Kunde seine Bestellung bestätigt und den Kauf abgeschlossen hat, generiert das System automatisch eine Rechnung im PDF-Format. Diese Rechnung enthält die gekauften Produkte, deren Einzelpreisen und Mengen, die gewählten Versandart mit Kosten, Mehrwertsteuer und Gesamtsumme.
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Rechnung im PDF-Format generiert
+    \item Anzeige der gekauften Produkte mit deren Mengen und Einzelpreisen
+    \item Anzeige der Versandart inklusive Kosten
+    \item Anzeige der Mehrwertsteuer
+    \item Anzeige der Gesamtsumme
+\end{itemize}
+
+\customparagraph{Rechnung herunterladen}
+\label{para:rechnung_herunterladen}
 Kunden haben die Möglichkeit, ihre Rechnung als PDF herunterzuladen. Diese Funktion ist direkt nach Abschluss der Bestellung verfügbar. Alternativ ist es auch möglich die Rechnung nachträglich in einer Bestellübersicht herunterzuladen.
-\paragraph{Rechnung per Mail versenden}
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Rechnung im PDF-Format zur augewählten Bestellung wird heruntergeladen
+\end{itemize}
+
+\customparagraph{Rechnung per Mail versenden}
+\label{para:rechnung_mail}
 Unmittelbar nach der Erstellung der Rechnung sendet das System eine Kopie der Rechnung an die vom Kunden hinterlegte E-Mail-Adresse. Des Weiteren ist es in der Bestellübersicht möglich, die Rechnung der ausgewählten Bestellung erneut an die hinterlegte E-Mail-Adresse zu versenden.
-\subsubsection{Rückerstattung}
+\newline
+\textbf{Akzeptanzkriterien:}
+\begin{itemize}
+    \item Rechnung im PDF-Format zur augewählten Bestellung wird an die hinterlegte E-Mail-Adresse versendet
+\end{itemize}

@@ -1,1 +1,14 @@
 \section{Nicht-funktionale Anforderungen}
+Als kritische nicht-funktionale Anforderungen werden die Effizienz im Rahmen des Zeitverhaltens und die Wartbarkeit, bezogen auf die Änderbarkeit bzw. Erweiterbarkeit, der Software näher betrachtet. Dabei wurde sich konkret auf die ISO 9126 bezogen \cite{anforderungen}.
+\subsection{Effizienz}
+Das primäre Ziel des Zeitverhaltens der E-Commerce-Software ist es, schnelle Antwortzeiten für Benutzeraktionen zu garantieren und Transaktionen zügig zu verarbeiten.
+\begin{itemize}
+    \item \textbf{Antwortzeiten:} Alle Anfragen der Benutzer sollen innerhalb von weniger als drei Sekunden beantwortet werden
+    \item \textbf{Transaktionsverarbeitung:} Alle Transaktionen sollen innerhalb von weniger als zwei Sekunden abgeschlossen sein
+\end{itemize}
+\subsection{Wartbarkeit}
+Um schnell auf Marktänderungen reagieren und neue Features implementieren zu können ist es essentiell, dass die Anwendung bzw. einzelne Komponenten leicht geändert, verbessert und erweitert werden können.
+\begin{itemize}
+    \item \textbf{Zeitaufwand:} Änderungen an bestehenden Funktionen oder das Hinzufügen neuer Features sollte innerhalb vorher definierter Zeitfenster erfolgen können.
+    \item \textbf{Auswirkungen:} Änderungen sollten minimale bis keine negativen Auswirkungen auf die bestehende Funktionalität haben.
+\end{itemize}

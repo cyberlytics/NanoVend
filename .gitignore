@@ -1,0 +1,6 @@
+# Binaries and obj of API
+sys-src\OrderProcessingAPI\OrderProcessingAPI\bin
+sys-src\OrderProcessingAPI\OrderProcessingAPI\obj
+# Binaries and obj if tests
+sys-src\OrderProcessingAPI\OrderProcessingTests\bin
+sys-src\OrderProcessingAPI\OrderProcessingTests\obj
