@@ -1,42 +1,51 @@
 using System.Text.Json;
+using OrderProcessingAPI.Api.CRM;
 
 namespace OrderProcessingAPI.Api;
 
-public class CrmApiClient
+/// <summary>
+/// Communication with the CRM API
+/// </summary>
+public class CrmApiClient : ICrmApiClient
 {
-    private readonly HttpClient _httpClient;
-    private string _baseUrl = "http://nanovend-crm.eu-central-1.elasticbeanstalk.com/";
+    private HttpClient _httpClient;
+    /// <summary>
+    /// URL of the CRM API deployed on AWS ElasticBeanstalk
+    /// </summary>
+    private const string BaseUrl = "http://nanovend-crm.eu-central-1.elasticbeanstalk.com/";
 
     public CrmApiClient()
     {
         _httpClient = new HttpClient();
     }
-
-    public async Task<string> getUserId(string sessionId)
+    
+    public void SetHttpClient(HttpClient httpClient)
     {
-        string requestUri = _baseUrl + "UserManagement/SessionDetails/" + sessionId;
+        _httpClient = httpClient;
+    }
+    
+
+    /// <summary>
+    /// Gets the userId for the given sessionId
+    /// </summary>
+    /// <param name="sessionId">Id of the current session</param>
+    /// <returns>The user id corresponding to the given sessionId</returns>
+    /// <exception cref="Exception">If the userId is not found in the JSON response</exception>
+    /// <exception cref="HttpRequestException">If the session details cannot be retrieved</exception>
+    public async Task<string> GetUserId(string sessionId)
+    {
+        var requestUri = BaseUrl + "UserManagement/SessionDetails/" + sessionId;
         var response = await _httpClient.GetAsync(requestUri);
         if (response.IsSuccessStatusCode)
         {
-            // TODO userId aus JSON rauslesen
             var content = await response.Content.ReadAsStringAsync();
-            using (JsonDocument doc = JsonDocument.Parse(content))
+            using var doc = JsonDocument.Parse(content);
+            if (doc.RootElement.TryGetProperty("userId", out var userIdValue))
             {
-                if (doc.RootElement.TryGetProperty("userId", out JsonElement userIdValue))
-                {
-                    return userIdValue.GetString();
-                }
-                else
-                {
-                    throw new Exception("UserId not found in the JSON response.");
-                }
+                return userIdValue.GetString() ?? string.Empty;
             }
-            // return content;
+            throw new Exception("UserId not found in the JSON response.");
         }
-        else
-        {
-            // TODO Exception throw
-            throw new HttpRequestException($"Failed to retrieve session details. Status code: {response.StatusCode}");
-        }
+        throw new HttpRequestException($"Failed to retrieve session details. Status code: {response.StatusCode}");
     }
 }

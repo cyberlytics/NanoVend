@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using OrderProcessingAPI.Api;
+using OrderProcessingAPI.Api.CRM;
 using OrderProcessingAPI.Models;
 using OrderProcessingAPI.Service;
 
@@ -12,25 +13,28 @@ public class ShoppingCartController : ControllerBase
 {
     private readonly ILogger<ShoppingCartService> _logger;
     private readonly IShoppingCartService _shoppingCartService;
+    private readonly ICrmApiClient _crmApiClient;
 
-    public ShoppingCartController(ILogger<ShoppingCartService> logger, IShoppingCartService shoppingCartService)
+    public ShoppingCartController(ILogger<ShoppingCartService> logger, IShoppingCartService shoppingCartService, ICrmApiClient crmApiClient)
     {
         _logger = logger;
         _shoppingCartService = shoppingCartService;
+        _crmApiClient = crmApiClient;
     }
 
     /// <summary>
     /// Creates a new shopping cart for the given user
     /// </summary>
-    /// <param name="userId">Id of the user</param>
+    /// <param name="sessionId">Id of the current session</param>
     /// <returns></returns>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(ShoppingCart))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateCart([FromBody] string userId) 
+    public async Task<IActionResult> CreateCart([FromBody] Guid sessionId) 
     {
         try
         {
+            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
             var newCart = await _shoppingCartService.CreateCartAsync(userId);
             return CreatedAtAction(nameof(GetCartByCartId), new { cartId = newCart.Id }, newCart);
         }
@@ -57,12 +61,10 @@ public class ShoppingCartController : ControllerBase
     /// </summary>
     /// <param name="sessionId">Session-Id of the user to which the cart belongs to</param>
     /// <returns></returns>
-    [HttpGet("user/{sessionId}")]
+    [HttpGet("user/{sessionId:guid}")]
     public async Task<IActionResult> GetCartByUserId([Required][FromRoute] Guid sessionId)
     {
-        CrmApiClient apiClient = new CrmApiClient();
-        string userId = await apiClient.getUserId(sessionId.ToString());
-        
+        var userId = await _crmApiClient.GetUserId(sessionId.ToString());
         var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
         return Ok(cart);
     }
@@ -70,17 +72,19 @@ public class ShoppingCartController : ControllerBase
     /// <summary>
     /// Adds an item to the shopping cart
     /// </summary>
-    /// <param name="cartId">Id of the cart to which the item will be added</param>
+    /// <param name="sessionId">Id of the session of the user to determine to which cart the item will be added</param>
     /// <param name="item">Item to be added</param>
     /// <returns></returns>
-    [HttpPost("{cartId}/items")]
+    [HttpPost("{sessionId:guid}/items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> AddItemToCart(string cartId, [FromBody] CartItem item)
+    public async Task<IActionResult> AddItemToCart([Required][FromRoute] Guid sessionId, [FromBody] CartItem item)
     {
         try
-        {
-            await _shoppingCartService.AddItemToCart(cartId, item);
+        {   
+            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
+            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            await _shoppingCartService.AddItemToCart(cart.Id, item);
             return Ok();
         }
         catch (System.Exception ex)
@@ -92,19 +96,21 @@ public class ShoppingCartController : ControllerBase
     /// <summary>
     /// Removes an item from the shopping cart
     /// </summary>
-    /// <param name="cartId">Id of the cart from which the item will be removed</param>
+    /// <param name="sessionId">Id of the session of the user to determine to which cart the item will be removed</param>
     /// <param name="itemId">Id of the item to be removed</param>
     /// <returns></returns>
-    [HttpDelete("{cartId}/items/{itemId}")]
+    [HttpDelete("{sessionId:guid}/items/{itemId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> RemoveItemFromCart(string cartId, string itemId)
+    public async Task<IActionResult> RemoveItemFromCart([Required][FromRoute] Guid sessionId, string itemId)
     {
         try
         {
-            await _shoppingCartService.RemoveItemFromCart(cartId, itemId);
-            return Ok($"Item {itemId} removed from cart {cartId}");
+            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
+            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            await _shoppingCartService.RemoveItemFromCart(cart.Id, itemId);
+            return Ok($"Item {itemId} removed from cart {cart.Id}");
         }
         catch (InvalidOperationException ex)
         {
@@ -121,21 +127,23 @@ public class ShoppingCartController : ControllerBase
     /// <summary>
     /// Updates the quantity of an item in the shopping cart
     /// </summary>
-    /// <param name="cartId">Id if the cart in which the item is</param>
+    /// <param name="sessionId">Id of the session to find the corresponding cart</param>
     /// <param name="itemId">Id of the item</param>
     /// <param name="newQuantity">New quantity of the item</param>
     /// <returns></returns>
-    [HttpPatch("{cartId}/items/{itemId}/quantity")]
+    [HttpPatch("{sessionId:guid}/items/{itemId}/quantity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> UpdateItemQuantity(string cartId, string itemId, [FromBody] int newQuantity)
+    public async Task<IActionResult> UpdateItemQuantity([Required][FromRoute] Guid sessionId, string itemId, [FromBody] int newQuantity)
     {
         try
         {
-            await _shoppingCartService.UpdateItemQuantity(cartId, itemId, newQuantity);
-            return Ok($"Updated quantity of item {itemId} in cart {cartId} to {newQuantity}");
+            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
+            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            await _shoppingCartService.UpdateItemQuantity(cart.Id, itemId, newQuantity);
+            return Ok($"Updated quantity of item {itemId} in cart {cart.Id} to {newQuantity}");
         }
         catch (ArgumentException ex)
         {
@@ -157,18 +165,20 @@ public class ShoppingCartController : ControllerBase
     /// <summary>
     /// Clears the shopping cart by removing all items from it
     /// </summary>
-    /// <param name="cartId">Id of the shopping cart to be cleared</param>
+    /// <param name="sessionId">Id of the session to get the corresponding shopping cart</param>
     /// <returns></returns>
-    [HttpDelete("{cartId}/items")]
+    [HttpDelete("{sessionId:guid}/items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> ClearCart(string cartId)
+    public async Task<IActionResult> ClearCart([Required][FromRoute] Guid sessionId)
     {
         try
         {
-            await _shoppingCartService.ClearCart(cartId);
-            return Ok($"The cart {cartId} has been cleared.");
+            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
+            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            await _shoppingCartService.ClearCart(cart.Id);
+            return Ok($"The cart {cart.Id} has been cleared.");
         }
         catch (InvalidOperationException ex)
         {
