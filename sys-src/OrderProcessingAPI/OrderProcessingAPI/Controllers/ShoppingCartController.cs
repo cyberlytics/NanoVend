@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using OrderProcessingAPI.Api;
 using OrderProcessingAPI.Models;
 using OrderProcessingAPI.Service;
 
@@ -43,7 +45,7 @@ public class ShoppingCartController : ControllerBase
     /// </summary>
     /// <param name="cartId">Id of the cart</param>
     /// <returns></returns>
-    [HttpGet("{cartId}")]
+    [HttpGet("cart/{cartId}")]
     public async Task<IActionResult> GetCartByCartId(string cartId)
     {
         var cart = await _shoppingCartService.GetCartByCartIdAsync(cartId);
@@ -51,13 +53,16 @@ public class ShoppingCartController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the shopping cart for the given userId
+    /// Gets the shopping cart for the given user
     /// </summary>
-    /// <param name="userId">Id of the user to which the cart belongs to</param>
+    /// <param name="sessionId">Session-Id of the user to which the cart belongs to</param>
     /// <returns></returns>
-    [HttpGet("{userId}")]
-    public async Task<IActionResult> GetCartByUserId(string userId)
+    [HttpGet("user/{sessionId}")]
+    public async Task<IActionResult> GetCartByUserId([Required][FromRoute] Guid sessionId)
     {
+        CrmApiClient apiClient = new CrmApiClient();
+        string userId = await apiClient.getUserId(sessionId.ToString());
+        
         var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
         return Ok(cart);
     }

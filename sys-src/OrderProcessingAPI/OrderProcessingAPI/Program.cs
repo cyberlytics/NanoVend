@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 var mongoConnectionString = builder.Configuration.GetSection("DBConnection:ConnectionString").Value;
 builder.Services.AddSingleton<IMongoClient>(new MongoClient(mongoConnectionString));
 // Register shoppingCartService as a scoped service
-builder.Services.AddScoped<ShoppingCartService>(serviceProvider =>
+builder.Services.AddScoped<IShoppingCartService>(serviceProvider =>
 {
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
@@ -34,11 +34,12 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
+// TODO uncomment when testing is done
+// if (app.Environment.IsDevelopment())
+// {
     app.UseSwagger();
     app.UseSwaggerUI();
-}
+// }
 
 app.UseHttpsRedirection();
 
