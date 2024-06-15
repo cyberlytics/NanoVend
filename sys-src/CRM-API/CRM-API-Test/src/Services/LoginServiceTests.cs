@@ -40,7 +40,7 @@ public class LoginServiceTests
         try{
             var result = loginService.login(users, password, sessionId);
             Assert.Equal(expected.UserId,result.UserId);
-            Assert.Equal(expected.SessionId,result.SessionId);
+            Assert.Equal(expected.Id,result.Id);
             Assert.Equal(expected.Role,result.Role);
             
         } catch (ArgumentException ex) {

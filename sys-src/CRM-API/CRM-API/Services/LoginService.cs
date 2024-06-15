@@ -17,6 +17,11 @@ public class LoginService
         {
             session = new LoginSession(user.Id, user.UserRole, sessionId);
         }
+        else
+        {
+            throw new ArgumentException("Password is incorrect");
+        }
+        
 
         return session;
     }

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
+using CRM_API.Queries;
 using CRM_API.QueryHandlers;
 using Microsoft.AspNetCore.Mvc;
 using NV_CRM_Service.CommandHandlers;
@@ -15,7 +16,7 @@ public class UserManagementController: ControllerBase
 {
     private readonly ICreateUserCommandHandler _createUserCommandHandler;
     private readonly ILoginCommandHandler _loginCommandHandler;
-
+    
     public UserManagementController(ICreateUserCommandHandler createUserCommandHandler, ILoginCommandHandler loginCommandHandler)
     {
         _createUserCommandHandler = createUserCommandHandler;
@@ -32,6 +33,22 @@ public class UserManagementController: ControllerBase
     {
         var handler = new GetSessionIdQueyHandler();
         var ret = await handler.handle();
+        return Ok(ret);
+    }
+    
+    /// <summary>
+    /// Get Session Details
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    [HttpGet("SessionDetails/{sessionId}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDTO))]
+    public async Task<IActionResult> GetSessionDetails(
+        [Required][FromRoute] Guid sessionId,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new GetSessionDetailsQuery(sessionId);
+        var handler = new GetSessionDetailsQueryHandler();
+        var ret = await handler.Handle(query);
         return Ok(ret);
     }
     

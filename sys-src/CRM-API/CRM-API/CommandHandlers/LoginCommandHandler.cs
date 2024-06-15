@@ -10,13 +10,14 @@ public interface ILoginCommandHandler
     Task<LoginSession> handle(LoginCommand command, Guid sessionId);
 }
 
-public class LoginCommandHandler
+public class LoginCommandHandler: ILoginCommandHandler
 {
-    private UserORM _userORM;
-    private LoginService _loginService;
+    private readonly UserORM _userORM;
+    private readonly LoginService _loginService;
     public LoginCommandHandler()
     {
-        var _userORM = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+        _userORM = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+        _loginService = new LoginService();
     }
 
     public async Task<LoginSession> handle(LoginCommand command, Guid sessionId)
@@ -25,6 +26,7 @@ public class LoginCommandHandler
         try
         {
             var session = _loginService.login(users, command.Password, sessionId);
+            _userORM.CreateSession(session);
             return session;
         }
         catch(Exception e)

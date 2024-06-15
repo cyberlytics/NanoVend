@@ -103,7 +103,7 @@ public class UserManagementControllerTests
         var expectedSession = new LoginSession()
         {
             UserId   = Guid.Parse("39785a2f-4427-465e-94d1-6d898fecb588"),
-            SessionId = sessionId
+            Id = sessionId
         };
         var loginDto = new GetLoginDTO
         {
@@ -124,7 +124,7 @@ public class UserManagementControllerTests
         var createdResult = Assert.IsType<CreatedResult>(result);
         var returnValue = createdResult.Value as LoginSession;
         Assert.NotNull(returnValue);
-        Assert.Equal(expectedSession.SessionId, returnValue.SessionId);
+        Assert.Equal(expectedSession.Id, returnValue.Id);
         Assert.Equal(expectedSession.Role, returnValue.Role);
         Assert.Equal(expectedSession.UserId, returnValue.UserId);
     }

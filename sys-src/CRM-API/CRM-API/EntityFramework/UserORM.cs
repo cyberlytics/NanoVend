@@ -43,7 +43,7 @@ public class UserORM
         var session = new LoginSession()
         {
             UserId = userId,
-            SessionId = sessionId,
+            Id = sessionId,
             Role = role
         };
         _sessions.InsertOne(session);
@@ -54,5 +54,10 @@ public class UserORM
     {
         _sessions.InsertOne(session);
         return session;
+    }
+    
+    public LoginSession GetSessionById(Guid sessionId)
+    {
+        return _sessions.Find(session => session.Id == sessionId).FirstOrDefault();
     }
 }

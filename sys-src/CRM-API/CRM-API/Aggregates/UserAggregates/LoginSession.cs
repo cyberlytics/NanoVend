@@ -7,7 +7,7 @@ public class LoginSession
 {
     private Guid userId;
     private User.Role role;
-    private Guid sessionId;
+    private Guid _id;
 
     public Guid UserId
     {
@@ -24,18 +24,15 @@ public class LoginSession
         }
     }
 
-    public Guid SessionId
+    public Guid Id
     {
         get
         {
-            return sessionId;
+            return _id;
         }
-        set
+        init
         {
-            if (sessionId == null || sessionId == Guid.Empty)
-            {
-                sessionId = value;
-            }
+            _id = value;
         }
     }
 
@@ -45,7 +42,7 @@ public class LoginSession
         {
             return role;
         }
-        set
+        init
         {
             if (role == null)
             {
@@ -60,7 +57,7 @@ public class LoginSession
     public LoginSession(Guid userId,User.Role role,Guid sessionId)
     {
         UserId = userId;
-        SessionId = sessionId;
+        Id = sessionId;
         Role = role;
     }
 }

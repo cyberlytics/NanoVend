@@ -10,9 +10,9 @@ public interface ICreateUserCommandHandler
     Task<GetUserDTO> handle(CreateUserCommand command, Guid sessionId);
 }
 
-public class CreateUserCommandHandler
+public class CreateUserCommandHandler: ICreateUserCommandHandler
 {
-    private UserORM _userService;
+    private readonly UserORM _userService;
     public CreateUserCommandHandler() {
         _userService = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
     }
