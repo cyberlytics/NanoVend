@@ -56,7 +56,7 @@ public class ProductServiceTest
     }
     
     [Test]
-    public async Task GetProductFailure()
+    public void GetProductFailure()
     {
         // Arrange
         var id = "Invalid Id";
@@ -64,6 +64,53 @@ public class ProductServiceTest
         // Act
         // Assert
         Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.GetProductAsync(id));
+    }
+    
+    [Test]
+    public async Task GetProductByParameterSuccess()
+    {
+        // Arrange
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        
+        var productParameters = new ProductParameter()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer"
+        };
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        
+        // Act
+        var result = await _service.GetProductsAsync(productParameters);
+        
+        // Assert
+        _mockDb.Verify(d => d.Get(It.IsAny<FilterDefinition<Product>>()), Times.Once);
+        Assert.That(product.Name == result[0].Name, "Name is equal");
+        Assert.That(product.Manufacturer == result[0].Manufacturer, "Manufacturer is equal");
+    }
+    
+    [Test]
+    public void GetProductByParameterFailure()
+    {
+        // Arrange
+        var productParameters = new ProductParameter()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            MinPrice = 100,
+            MaxPrice = 50
+        };
+        
+        // Act
+        // Assert
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.GetProductsAsync(productParameters));
     }
     
     [Test]
@@ -106,7 +153,7 @@ public class ProductServiceTest
     }
     
     [Test]
-    public async Task AddProductToCatalogDuplicate()
+    public void AddProductToCatalogDuplicate()
     {
         // Arrange
         var name = "Test Product";
@@ -132,7 +179,7 @@ public class ProductServiceTest
     
     [TestCase(null)]
     [TestCase("")]
-    public async Task AddProductToCatalogFailureName(string name)
+    public void AddProductToCatalogFailureName(string name)
     {
         // Arrange
         var manufacturer = "Test Manufacturer";

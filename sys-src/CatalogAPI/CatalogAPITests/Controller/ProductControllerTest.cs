@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using Moq;
-using Newtonsoft.Json;
 using NUnit.Framework;
 
 namespace CatalogAPITests.Controller;
@@ -90,7 +89,7 @@ public class ProductControllerTest
     }
 
     [Test]
-    public async Task GetProduct_Success()
+    public async Task GetProductById_Success()
     {
         // Arrange
         var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
@@ -102,5 +101,21 @@ public class ProductControllerTest
         
         // Assert
         Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+    }
+    
+    [Test]
+    public async Task GetProductByFilter_Success()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
+        var expectedProducts = new List<Product>(){expectedProduct};
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductParameter>())).ReturnsAsync(expectedProducts);
+        
+        // Act
+        var result = await _productController.Get(new ProductParameter(){Category = "Test Category",Listed = true, Manufacturer = "Test Manufacturer", MaxPrice = 100, MinPrice = 50, Name = "Test Product"});
+        var okResult = (OkObjectResult) result;
+        
+        // Assert
+        Assert.That(okResult.Value, Is.EqualTo(expectedProducts));
     }
 }
