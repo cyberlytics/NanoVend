@@ -1,0 +1,14 @@
+# Binaries and obj of API
+sys-src\OrderProcessingAPI\OrderProcessingAPI\bin
+sys-src\OrderProcessingAPI\OrderProcessingAPI\obj
+sys-src\CRM-API\CRM-API\bin
+sys-src\CRM-API\CRM-API\obj
+sys-src\CatalogAPI\CatalogAPI\bin
+sys-src\CatalogAPI\CatalogAPI\obj
+# Binaries and obj if tests
+sys-src\OrderProcessingAPI\OrderProcessingTests\bin
+sys-src\OrderProcessingAPI\OrderProcessingTests\obj
+sys-src\CRM-API\CRM-API-Test\bin
+sys-src\CRM-API\CRM-API-Test\obj
+sys-src\CatalogAPI\CatalogAPITests\bin
+sys-src\CatalogAPI\CatalogAPITests\obj
