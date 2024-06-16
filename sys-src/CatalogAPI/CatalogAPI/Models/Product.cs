@@ -11,7 +11,7 @@ public class Product
     public string? Id { get; set; }
     [BsonElement("name")] 
     [Required(ErrorMessage = "Name is required")]
-    public string Name { get; init; }
+    public string? Name { get; init; }
     [BsonElement("description")] public string? Description { get; set; }
     [BsonElement("manufacturer")] public string? Manufacturer { get; set; }
     [BsonElement("category")] public string? Category { get; set; }
@@ -20,6 +20,9 @@ public class Product
     public uint? Price { get; set; }
     [BsonElement("listed_since")] public DateTime ListedSince { get; set; }
     [BsonElement("listed")] public bool Listed { get; set; }
+    [BsonElement("last_modified")] public DateTime? LastModified { get; set; }
+    [BsonElement("unique_hash")] public string? UniqueHash { get; set; }
+    
 }
 
 public class GetProduct : Product
