@@ -9,9 +9,10 @@ using Models;
 public interface IProductService
 {
     Task<Product> CreateProductAsync(Product product);
-    Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, uint? price);
     Task<Product> GetProductAsync(string id);
     Task<List<Product>> GetProductsAsync(ProductParameter productParameters);
+    Task<Product> RemoveProductAsync(string id);
+    Task<Product> UpdateProductAsync(string id, ProductUpdateParameter product);
 }
 public class ProductService: IProductService
 {
@@ -46,6 +47,11 @@ public class ProductService: IProductService
         {
             filter &= Builders<Product>.Filter.Eq("listed", productParameters.Listed);
         }
+        // TODO: Enable contains search for name, manufacturer, category, description
+        if (productParameters.Description != null)
+        {
+            filter &= Builders<Product>.Filter.Regex("description", productParameters.Description);
+        }
         if (productParameters.IsValidPriceRange())
         {
             if(productParameters.MaxPrice != 0 && productParameters.MaxPrice != null)
@@ -67,47 +73,12 @@ public class ProductService: IProductService
     
     public async Task<Product> GetProductAsync(string id)
     {
-        bool canParse = ObjectId.TryParse(id, out var objectId);
-        if (!canParse)
-        {
-            throw new InvalidOperationException("Invalid id");
-        }
+        var objectId = PareseObjectId(id);
         var filter = Builders<Product>.Filter.Eq("_id", objectId);
         var result = await _products.Get(filter);
         return result.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
     }
     
-    public async Task<Product> CreateProductAsync(string name, string? description, string? manufacturer, uint? price)
-    {
-        //var result = await GetProductsAsync(name, manufacturer, price);
-        var result = await GetProductsAsync(new ProductParameter()
-            { Name = name, Manufacturer = manufacturer, MinPrice = price, MaxPrice = price });
-        if (result !=null && result.Any())
-        {
-            throw new InvalidOperationException("Product already exists");
-        }
-        if(price<=0)
-        {
-            throw new InvalidOperationException("Price must be greater than 0");
-        }
-
-        if(string.IsNullOrEmpty(name))
-        {
-            throw new InvalidOperationException("Name cannot be empty");
-        }
-        var product = new Product()
-        {
-            Name = name,
-            Description = description,
-            Manufacturer = manufacturer,
-            Price = price,
-            ListedSince = (DateTime.Now),
-            Listed = true,
-        };
-        await _products.Create(product);
-        return product;
-    }
-
     public async Task<Product> CreateProductAsync(Product product)
     {
         var result = await GetProductsAsync(new ProductParameter(){Name = product.Name, Manufacturer = product.Manufacturer, MinPrice = product.Price, MaxPrice = product.Price});
@@ -119,5 +90,49 @@ public class ProductService: IProductService
         product.Listed = true;
         await _products.Create(product);
         return product;
+    }
+    
+    public async Task<Product> RemoveProductAsync(string id)
+    {
+        var objectId = PareseObjectId(id);
+        var filter = Builders<Product>.Filter.Eq("_id", objectId);
+        var result = await _products.Get(filter);
+        if (result == null || !result.Any())
+        {
+            throw new KeyNotFoundException("Product not found");
+        }
+        var deleteResult = await _products.Delete(filter);
+        if(deleteResult.DeletedCount == 0 || deleteResult.IsAcknowledged == false)
+        {
+            throw new InvalidOperationException("Product could not be deleted");
+        }
+        return result.FirstOrDefault();
+    }
+
+    private static ObjectId PareseObjectId(string id)
+    {
+        bool canParse = ObjectId.TryParse(id, out var objectId);
+        if (!canParse)
+        {
+            throw new InvalidOperationException("Invalid id");
+        }
+
+        return objectId;
+    }
+
+    public async Task<Product> UpdateProductAsync(string id, ProductUpdateParameter productUpdate)
+    {
+        var objectId = PareseObjectId(id);
+        var filter = Builders<Product>.Filter.Eq("_id", objectId);
+        
+        var result = await _products.Update(filter,productUpdate.GetDefinition());
+        
+        var newProduct = await _products.Get(filter);
+        
+        if(result is { IsAcknowledged: true, ModifiedCount: > 0 })
+        {
+            return newProduct.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
+        }
+        throw new InvalidOperationException("Product could not be updated");
     }
 }

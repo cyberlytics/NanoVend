@@ -118,4 +118,5 @@ public class ProductControllerTest
         // Assert
         Assert.That(okResult.Value, Is.EqualTo(expectedProducts));
     }
+    //TODO: Add tests for UpdateProduct and RemoveProduct
 }

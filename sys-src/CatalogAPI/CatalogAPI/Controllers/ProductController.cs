@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using CatalogAPI.Models;
 using CatalogAPI.Service;
@@ -18,6 +19,7 @@ public class ProductController : ControllerBase
     }
     
     [HttpGet]
+    [Route("Query/Filtered")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<Product>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Get([FromQuery] ProductParameter productParameters)
@@ -36,7 +38,7 @@ public class ProductController : ControllerBase
     }
 
     
-    [HttpGet("{id}")]
+    [HttpGet("Query/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProduct(string id)
@@ -53,7 +55,25 @@ public class ProductController : ControllerBase
         }
     }
     
-    [HttpPost]
+    [HttpGet]
+    [Route("Query/All")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<Product>))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAllProducts()
+    {
+        try
+        {
+            var results = await _productService.GetProductsAsync(new ProductParameter());
+            return Ok(results);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error getting products");
+            return NotFound(e.Message);
+        }
+    }
+    
+    [HttpPost("New")]
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -77,6 +97,43 @@ public class ProductController : ControllerBase
             _logger.LogError(e, "Error creating product");
             return BadRequest(e.Message);
         }
-        
+    }
+    
+    [HttpPut("Remove/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveProduct(string id)
+    {
+        try
+        {
+            var result = await _productService.RemoveProductAsync(id);
+            return Ok(result);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error removing product");
+            return NotFound(e.Message);
+        }
+        catch (KeyNotFoundException e)
+        {
+            return NotFound(e.Message);
+        }
+    }
+    
+    [HttpPut("Update/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductUpdateParameter productUpdate)
+    {
+        try
+        {
+            var result = await _productService.UpdateProductAsync(id, productUpdate);
+            return Ok(result);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error updating product");
+            return NotFound(e.Message);
+        }
     }
 }
