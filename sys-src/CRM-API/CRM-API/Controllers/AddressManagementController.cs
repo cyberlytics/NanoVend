@@ -15,9 +15,10 @@ public class AddressManagementController:ControllerBase
     private readonly HttpClient _httpClient;
     private readonly ICreateAddressCommandHandler _createAddressCommandHandler;
     
-    public AddressManagementController(HttpClient httpClient)
+    public AddressManagementController(HttpClient httpClient, ICreateAddressCommandHandler createAddressCommandHandler)
     {
         _httpClient = httpClient;
+        _createAddressCommandHandler = createAddressCommandHandler;
     }
     
     [HttpPost("Addresses/{sessionId}")]
@@ -26,7 +27,7 @@ public class AddressManagementController:ControllerBase
         [FromBody] CreateAddressDTO dto,
         CancellationToken cancellationToken = default)
     {
-        var requestUri = "http://127.0.0.1:5026/UserManagement/SessionDetails/" + sessionId;
+        var requestUri = "http://nanovend-crm.eu-central-1.elasticbeanstalk.com/UserManagement/SessionDetails/" + sessionId;
         var response = await _httpClient.GetAsync(requestUri);
         var loginSession = new LoginSession();
 

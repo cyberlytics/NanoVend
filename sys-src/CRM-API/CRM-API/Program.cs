@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient();
 builder.Services.AddTransient<ICreateUserCommandHandler, CreateUserCommandHandler>();
 builder.Services.AddTransient<ILoginCommandHandler, LoginCommandHandler>();
+builder.Services.AddTransient<ICreateAddressCommandHandler, CreateAddressCommandHandler>();
 
 // Other service registrations
 builder.Services.AddControllers();

@@ -38,7 +38,22 @@ public class CreateAddressDTO
 {
     public CreateShippingAddressDTO ShippingAddress { get; set; }
     public bool sameAsShipping { get; set; }
-    public CreateBillingAddressDTO BillingAddress { get; set; }
+    public CreateBillingAddressDTO? BillingAddress { get; set; }
+}
+
+public class GetBillingAddressDTO : AddressTemplateDTO
+{
+    
+}
+
+public class GetShippingAddressDTO : AddressTemplateDTO
+{
+    
+}
+public class GetAddressDTO
+{
+    public GetShippingAddressDTO ShippingAddress { get; set; }
+    public GetBillingAddressDTO BillingAddress { get; set; }
 }
 public class AddressDTO
 {
