@@ -16,11 +16,13 @@ public class UserManagementController: ControllerBase
 {
     private readonly ICreateUserCommandHandler _createUserCommandHandler;
     private readonly ILoginCommandHandler _loginCommandHandler;
+    private readonly IGetSessionDetailsQueryHandler _getSessionDetailsQueryHandler;
     
-    public UserManagementController(ICreateUserCommandHandler createUserCommandHandler, ILoginCommandHandler loginCommandHandler)
+    public UserManagementController(ICreateUserCommandHandler createUserCommandHandler, ILoginCommandHandler loginCommandHandler, IGetSessionDetailsQueryHandler getSessionDetailsQueryHandler)
     {
         _createUserCommandHandler = createUserCommandHandler;
         _loginCommandHandler = loginCommandHandler;
+        _getSessionDetailsQueryHandler = getSessionDetailsQueryHandler;
     }
     
     /// <summary>
@@ -47,8 +49,7 @@ public class UserManagementController: ControllerBase
         CancellationToken cancellationToken = default)
     {
         var query = new GetSessionDetailsQuery(sessionId);
-        var handler = new GetSessionDetailsQueryHandler();
-        var ret = await handler.Handle(query);
+        var ret = await _getSessionDetailsQueryHandler.Handle(query);
         return Ok(ret);
     }
     

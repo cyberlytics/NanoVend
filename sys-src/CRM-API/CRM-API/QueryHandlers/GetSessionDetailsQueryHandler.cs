@@ -4,7 +4,12 @@ using NV_CRM_Service.Aggregates;
 
 namespace CRM_API.QueryHandlers;
 
-public class GetSessionDetailsQueryHandler
+public interface IGetSessionDetailsQueryHandler
+{
+    Task<LoginSession> Handle(GetSessionDetailsQuery query);
+}
+
+public class GetSessionDetailsQueryHandler : IGetSessionDetailsQueryHandler
 {
     
     private readonly UserORM _userService;
