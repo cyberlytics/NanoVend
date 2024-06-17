@@ -118,5 +118,85 @@ public class ProductControllerTest
         // Assert
         Assert.That(okResult.Value, Is.EqualTo(expectedProducts));
     }
-    //TODO: Add tests for UpdateProduct and RemoveProduct
+
+    [Test]
+    public async Task GetProductByFilter_Failure()
+    {
+        // Arrange
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductParameter>())).ThrowsAsync(new InvalidOperationException("No products found"));
+        
+        // Act
+        var result = await _productController.Get(new ProductParameter());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+    }
+    
+    [Test]
+    public async Task UpdateProduct_Success()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
+        _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ReturnsAsync(expectedProduct);
+        
+        // Act
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        var okResult = (OkObjectResult) result;
+        
+        // Assert
+        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+    }
+
+    [Test]
+    public async Task UpdateProduct_Failure()
+    {
+        //Arrange
+        _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        
+        //Act
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        //Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+    }
+
+    [Test]
+    public async Task RemoveProduct_Success()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(expectedProduct);
+        
+        // Act
+        var result = await _productController.RemoveProduct("1");
+        var okResult = (OkObjectResult) result;
+        
+        // Assert
+        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+    }
+    
+    [Test]
+    public async Task RemoveProduct_InvalidFailure()
+    {
+        // Arrange
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        
+        // Act
+        var result = await _productController.RemoveProduct("1");
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+    }
+    
+    [Test]
+    public async Task RemoveProduct_KeyFailure()
+    {
+        // Arrange
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ThrowsAsync(new KeyNotFoundException("Product not found"));
+        
+        // Act
+        var result = await _productController.RemoveProduct("1");
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+    }
 }
