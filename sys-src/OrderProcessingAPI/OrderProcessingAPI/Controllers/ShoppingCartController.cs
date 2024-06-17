@@ -50,6 +50,7 @@ public class ShoppingCartController : ControllerBase
     /// <param name="cartId">Id of the cart</param>
     /// <returns></returns>
     [HttpGet("cart/{cartId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCartByCartId(string cartId)
     {
         var cart = await _shoppingCartService.GetCartByCartIdAsync(cartId);
@@ -62,6 +63,7 @@ public class ShoppingCartController : ControllerBase
     /// <param name="sessionId">Session-Id of the user to which the cart belongs to</param>
     /// <returns></returns>
     [HttpGet("user/{sessionId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCartByUserId([Required][FromRoute] Guid sessionId)
     {
         var userId = await _crmApiClient.GetUserId(sessionId.ToString());

@@ -13,13 +13,13 @@ public class ShoppingCart
     /// </summary>
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
-    public string Id { get; set; }
+    public string? Id { get; set; }
     
     /// <summary>
     /// User whose shopping cart this is
     /// </summary>
     [BsonElement("userId")]
-    public string UserId { get; set; }
+    public required string UserId { get; set; }
 
     /// <summary>
     /// Items inside of this shopping cart
@@ -50,7 +50,7 @@ public class CartItem
     /// Product it of the shopping cart item
     /// </summary>
     [BsonElement("productId")]
-    public string ProductId { get; set; }
+    public required string ProductId { get; set; }
     
     /// <summary>
     /// Quantity of the product
@@ -61,12 +61,12 @@ public class CartItem
     /// <summary>
     /// Size of the product, if applicable
     /// </summary>
-    public string size { get; set; }
+    public string? Size { get; set; }
     
     /// <summary>
     /// Color of the product, if applicable
     /// </summary>
-    public string color { get; set; }
+    public string? Color { get; set; }
     
     /// <summary>
     /// Single price of the product

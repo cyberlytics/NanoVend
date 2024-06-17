@@ -81,7 +81,8 @@ public class ShoppingCartControllerTests
     public async Task GetCartByCartId_ReturnsOkObjectResult()
     {
         const string cartId = "123";
-        var expectedCart = new ShoppingCart { Id = cartId };
+        const string userId = "testUser";
+        var expectedCart = new ShoppingCart { Id = cartId, UserId = userId};
         _mockShoppingCartService.Setup(s => s.GetCartByCartIdAsync(cartId))
             .ReturnsAsync(expectedCart);
         

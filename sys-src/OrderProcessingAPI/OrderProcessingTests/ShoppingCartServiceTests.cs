@@ -5,6 +5,7 @@ using OrderProcessingAPI.Service;
 
 namespace OrderProcessingTests;
 
+[TestFixture]
 public class ShoppingCartServiceTests
 {
     private Mock<IMongoCollection<ShoppingCart>> _mockCollection;

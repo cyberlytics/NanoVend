@@ -17,6 +17,20 @@ builder.Services.AddScoped<IShoppingCartService>(serviceProvider =>
     var collectionName = builder.Configuration["DBConnection:ShoppingCartCollectionName"];
     return new ShoppingCartService(mongoClient, databaseName, collectionName);
 });
+builder.Services.AddScoped<IShippingService>(serviceProvider =>
+{
+    var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
+    var databaseName = builder.Configuration["DBConnection:DatabaseName"];
+    var collectionName = builder.Configuration["DBConnection:ShippingOptionCollectionName"];
+    return new ShippingService(mongoClient, databaseName, collectionName);
+});
+builder.Services.AddScoped<IOrderService>(serviceProvider =>
+{
+    var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
+    var databaseName = builder.Configuration["DBConnection:DatabaseName"];
+    var collectionName = builder.Configuration["DBConnection:OrderCollectionName"];
+    return new OrderService(mongoClient, databaseName, collectionName);
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
