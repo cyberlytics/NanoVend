@@ -1,0 +1,26 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      dotnet: 8.0
+    commands:
+      - echo Installing dependencies...
+      - cd sys-src/OrderProcessingAPI
+      - dotnet restore
+  pre_build:
+    commands:
+      - echo Building the project...
+      - dotnet build
+  build:
+    commands:
+      - echo Running tests...
+      - dotnet test
+  post_build:
+    commands:
+      - echo Packaging the project...
+      - dotnet publish -c Release -r linux-x64 -o output/
+artifacts:
+  files:
+    - '**/*'
+  base-directory: 'sys-src/OrderProcessingAPI/output/'

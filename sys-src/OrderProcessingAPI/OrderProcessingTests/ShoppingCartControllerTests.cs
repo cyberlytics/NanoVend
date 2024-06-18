@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using Moq;
-using OrderProcessingAPI.Api;
 using OrderProcessingAPI.Api.CRM;
 using OrderProcessingAPI.Controllers;
 using OrderProcessingAPI.Models;
@@ -33,6 +32,19 @@ public class ShoppingCartControllerTests
         _mockCrmApiClient = new Mock<ICrmApiClient>();
         _controller = new ShoppingCartController(_mockLogger.Object, _mockShoppingCartService.Object, _mockCrmApiClient.Object);
     }
+    
+    private void SetupMocks(Guid sessionId, string userId, ShoppingCart? expectedCart)
+    {
+        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
+            .ReturnsAsync(userId);
+        
+        if (expectedCart != null)
+        {
+            _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
+                .ReturnsAsync(expectedCart);
+        }
+
+    }
 
     [Test]
     public async Task CreateCart_ReturnsCreatedResponse()
@@ -40,8 +52,7 @@ public class ShoppingCartControllerTests
         var sessionId = Guid.NewGuid();
         const string userId = "testUser";
         var expectedCart = new ShoppingCart { UserId = userId, Id = "123" };
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.CreateCartAsync(It.IsAny<string>()))
             .ReturnsAsync(expectedCart);
         
@@ -65,8 +76,7 @@ public class ShoppingCartControllerTests
         var sessionId = Guid.NewGuid();
         const string userId = "testUser";
         const string expectedExceptionMessage = "An error occurred";
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, null);
         _mockShoppingCartService.Setup(s => s.CreateCartAsync(It.IsAny<string>()))
             .ThrowsAsync(new Exception(expectedExceptionMessage));
         
@@ -80,9 +90,12 @@ public class ShoppingCartControllerTests
     [Test]
     public async Task GetCartByCartId_ReturnsOkObjectResult()
     {
+        var sessionId = Guid.NewGuid();
         const string cartId = "123";
         const string userId = "testUser";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId};
+        
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.GetCartByCartIdAsync(cartId))
             .ReturnsAsync(expectedCart);
         
@@ -102,10 +115,7 @@ public class ShoppingCartControllerTests
         var sessionId = Guid.NewGuid();
         const string userId = "123";
         var expectedCart = new ShoppingCart { UserId = userId };
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
+        SetupMocks(sessionId, userId, expectedCart);
         
         var result = await _controller.GetCartByUserId(sessionId);
         
@@ -126,12 +136,9 @@ public class ShoppingCartControllerTests
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
         var item = new CartItem { ProductId = "001", Quantity = 1 };
         
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
             .Returns(Task.CompletedTask);
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
 
         var result = await _controller.AddItemToCart(sessionId, item);
 
@@ -148,12 +155,9 @@ public class ShoppingCartControllerTests
         var item = new CartItem { ProductId = "002", Quantity = 2 };
         const string exceptionMessage = "An error occurred";
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
             .ThrowsAsync(new Exception(exceptionMessage));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.AddItemToCart(sessionId, item);
         
@@ -172,12 +176,9 @@ public class ShoppingCartControllerTests
         const string itemId = "item123";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
             .Returns(Task.CompletedTask);
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.RemoveItemFromCart(sessionId, itemId);
         
@@ -196,12 +197,9 @@ public class ShoppingCartControllerTests
         const string exceptionMessage = "Item not found";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
             .ThrowsAsync(new InvalidOperationException(exceptionMessage));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.RemoveItemFromCart(sessionId, itemId);
         
@@ -220,12 +218,9 @@ public class ShoppingCartControllerTests
         const string unexpectedErrorMessage = "An unexpected error occurred";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
     
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.RemoveItemFromCart(cartId, itemId))
                    .ThrowsAsync(new Exception("Internal Server Error"));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.RemoveItemFromCart(sessionId, itemId);
         
@@ -248,12 +243,9 @@ public class ShoppingCartControllerTests
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
         const int newQuantity = 2;
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
             .Returns(Task.CompletedTask);
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.UpdateItemQuantity(sessionId, itemId, newQuantity);
         
@@ -272,12 +264,9 @@ public class ShoppingCartControllerTests
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
         const int newQuantity = 2;
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
             .Throws(new InvalidOperationException("Item not found"));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.UpdateItemQuantity(sessionId, itemId, newQuantity);
         
@@ -296,12 +285,9 @@ public class ShoppingCartControllerTests
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
         const int newQuantity = -1;
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
             .Throws(new ArgumentException("Quantity cannot be less than 0"));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.UpdateItemQuantity(sessionId, itemId, newQuantity);
         
@@ -322,12 +308,9 @@ public class ShoppingCartControllerTests
 
         const string errMsg = "An unexpected error occurred while updating item quantity.";
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.UpdateItemQuantity(cartId, itemId, newQuantity))
             .Throws(new Exception(errMsg));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.UpdateItemQuantity(sessionId, itemId, newQuantity);
         
@@ -348,11 +331,8 @@ public class ShoppingCartControllerTests
         const string cartId = "cart123";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.ClearCart(cartId)).Returns(Task.CompletedTask);
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.ClearCart(sessionId);
 
@@ -369,12 +349,9 @@ public class ShoppingCartControllerTests
         const string cartId = "nonexistentCart";
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.ClearCart(cartId))
             .Throws(new InvalidOperationException("No shopping cart with ID was found to clear."));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.ClearCart(sessionId);
         
@@ -392,12 +369,9 @@ public class ShoppingCartControllerTests
         var expectedCart = new ShoppingCart { Id = cartId, UserId = userId };
         const string errMsg = "An unexpected error occurred while clearing the cart.";
 
-        _mockCrmApiClient.Setup(client => client.GetUserId(sessionId.ToString()))
-            .ReturnsAsync(userId);
+        SetupMocks(sessionId, userId, expectedCart);
         _mockShoppingCartService.Setup(s => s.ClearCart(cartId))
             .Throws(new Exception(errMsg));
-        _mockShoppingCartService.Setup(s => s.GetCartByUserIdAsync(userId))
-            .ReturnsAsync(expectedCart);
         
         var result = await _controller.ClearCart(sessionId);
         

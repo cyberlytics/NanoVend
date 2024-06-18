@@ -15,21 +15,21 @@ builder.Services.AddScoped<IShoppingCartService>(serviceProvider =>
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
     var collectionName = builder.Configuration["DBConnection:ShoppingCartCollectionName"];
-    return new ShoppingCartService(mongoClient, databaseName, collectionName);
+    return new ShoppingCartService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException());
 });
 builder.Services.AddScoped<IShippingService>(serviceProvider =>
 {
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
     var collectionName = builder.Configuration["DBConnection:ShippingOptionCollectionName"];
-    return new ShippingService(mongoClient, databaseName, collectionName);
+    return new ShippingService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException());
 });
 builder.Services.AddScoped<IOrderService>(serviceProvider =>
 {
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
     var collectionName = builder.Configuration["DBConnection:OrderCollectionName"];
-    return new OrderService(mongoClient, databaseName, collectionName);
+    return new OrderService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException());
 });
 
 builder.Services.AddControllers();
@@ -48,11 +48,10 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-// TODO uncomment when testing is done
 // if (app.Environment.IsDevelopment())
 // {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+app.UseSwagger();
+app.UseSwaggerUI();
 // }
 
 app.UseHttpsRedirection();

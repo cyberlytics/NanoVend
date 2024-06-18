@@ -21,9 +21,9 @@ public class ShippingController : ControllerBase
     /// <returns></returns>
     [HttpGet("options")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public IActionResult GetShippingOptions()
+    public async Task<IActionResult> GetShippingOptions()
     {
-        var options = _shippingService.GetShippingOptions();
+        var options =  await _shippingService.GetShippingOptions();
         return Ok(options);
     }
     
@@ -39,12 +39,34 @@ public class ShippingController : ControllerBase
     {
         try
         {
+            // TODO check for role
             await _shippingService.AddShippingOption(newOption);
             return CreatedAtAction(nameof(GetShippingOptions), new { id = newOption.Id }, newOption);
         }
         catch (Exception ex)
         {
             return BadRequest($"An error occurred while adding the shipping option: {ex.Message}");
+        }
+    }
+    
+    /// <summary>
+    /// Deletes a shipping option
+    /// </summary>
+    /// <param name="optionId">The id of the option to be deleted</param>
+    /// <returns></returns>
+    [HttpDelete("options/{optionId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteShippingOption(string optionId)
+    {
+        try
+        {
+            await _shippingService.DeleteShippingOption(optionId);
+            return Ok($"Shipping option with ID {optionId} has been successfully deleted.");
+        }
+        catch (Exception ex)
+        {
+            return BadRequest($"Error deleting shipping option: {ex.Message}");
         }
     }
     
@@ -56,9 +78,9 @@ public class ShippingController : ControllerBase
     /// <returns></returns>
     [HttpPost("select/{orderId:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public IActionResult SelectShippingOption(int orderId, [FromBody] string shippingOptionId)
+    public async Task<IActionResult> SelectShippingOption(int orderId, [FromBody] string shippingOptionId)
     {
-        _shippingService.ApplyShippingOption(orderId, shippingOptionId);
+        await _shippingService.ApplyShippingOption(orderId, shippingOptionId);
         return Ok();
     }
 

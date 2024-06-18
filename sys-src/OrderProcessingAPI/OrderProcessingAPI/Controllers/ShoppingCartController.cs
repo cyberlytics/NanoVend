@@ -66,11 +66,22 @@ public class ShoppingCartController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCartByUserId([Required][FromRoute] Guid sessionId)
     {
-        var userId = await _crmApiClient.GetUserId(sessionId.ToString());
-        var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+        var cart = await GetCart(sessionId);
         return Ok(cart);
     }
-    
+
+    /// <summary>
+    /// Gets the shopping cart for the given user (re-usable helper method)
+    /// </summary>
+    /// <param name="sessionId">Session-Id of the user to which the cart belongs to</param>
+    /// <returns></returns>
+    private async Task<ShoppingCart> GetCart(Guid sessionId)
+    {
+        var userId = await _crmApiClient.GetUserId(sessionId.ToString());
+        var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+        return cart;
+    }
+
     /// <summary>
     /// Adds an item to the shopping cart
     /// </summary>
@@ -84,10 +95,11 @@ public class ShoppingCartController : ControllerBase
     {
         try
         {   
-            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
-            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            var cart = await GetCart(sessionId);
+            if (cart.Id == null) return BadRequest("Cart not found.");
             await _shoppingCartService.AddItemToCart(cart.Id, item);
             return Ok();
+
         }
         catch (System.Exception ex)
         {
@@ -109,8 +121,8 @@ public class ShoppingCartController : ControllerBase
     {
         try
         {
-            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
-            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            var cart = await GetCart(sessionId);
+            if (cart.Id == null) return BadRequest("Cart not found.");
             await _shoppingCartService.RemoveItemFromCart(cart.Id, itemId);
             return Ok($"Item {itemId} removed from cart {cart.Id}");
         }
@@ -142,8 +154,8 @@ public class ShoppingCartController : ControllerBase
     {
         try
         {
-            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
-            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            var cart = await GetCart(sessionId);
+            if (cart.Id == null) return BadRequest("Cart not found.");
             await _shoppingCartService.UpdateItemQuantity(cart.Id, itemId, newQuantity);
             return Ok($"Updated quantity of item {itemId} in cart {cart.Id} to {newQuantity}");
         }
@@ -177,8 +189,8 @@ public class ShoppingCartController : ControllerBase
     {
         try
         {
-            var userId = await _crmApiClient.GetUserId(sessionId.ToString());
-            var cart = await _shoppingCartService.GetCartByUserIdAsync(userId);
+            var cart = await GetCart(sessionId);
+            if (cart.Id == null) return BadRequest("Cart not found.");
             await _shoppingCartService.ClearCart(cart.Id);
             return Ok($"The cart {cart.Id} has been cleared.");
         }
