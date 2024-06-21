@@ -47,4 +47,18 @@ public class OrderController : ControllerBase
             return BadRequest($"An error occurred: {ex.Message}");
         }
     }
+    
+    /// <summary>
+    /// Sets a shipping option for a specific order
+    /// </summary>
+    /// <param name="orderId">The id of the order where the shipping option should be set</param>
+    /// <param name="shippingOptionId">The id of the shipping option</param>
+    /// <returns></returns>
+    [HttpPost("applyShippingOption/{orderId:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> SelectShippingOption(int orderId, [FromBody] string shippingOptionId)
+    {
+        await _orderService.ApplyShippingOption(orderId, shippingOptionId);
+        return Ok();
+    }
 }

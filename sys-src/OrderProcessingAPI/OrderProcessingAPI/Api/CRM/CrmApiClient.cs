@@ -24,15 +24,7 @@ public class CrmApiClient : ICrmApiClient
         _httpClient = httpClient;
     }
     
-
-    /// <summary>
-    /// Gets the userId for the given sessionId
-    /// </summary>
-    /// <param name="sessionId">Id of the current session</param>
-    /// <returns>The user id corresponding to the given sessionId</returns>
-    /// <exception cref="Exception">If the userId is not found in the JSON response</exception>
-    /// <exception cref="HttpRequestException">If the session details cannot be retrieved</exception>
-    public async Task<string> GetUserId(string sessionId)
+    private async Task<T> GetSessionDetail<T>(string sessionId, string propertyName)
     {
         var requestUri = BaseUrl + "UserManagement/SessionDetails/" + sessionId;
         var response = await _httpClient.GetAsync(requestUri);
@@ -40,12 +32,33 @@ public class CrmApiClient : ICrmApiClient
         {
             var content = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(content);
-            if (doc.RootElement.TryGetProperty("userId", out var userIdValue))
+            if (doc.RootElement.TryGetProperty(propertyName, out var propertyValue))
             {
-                return userIdValue.GetString() ?? string.Empty;
+                if (typeof(T) == typeof(string))
+                {
+                    return (T)(object)(propertyValue.GetString() ?? string.Empty);
+                }
+                else if (typeof(T) == typeof(int))
+                {
+                    return (T)(object)propertyValue.GetInt32();
+                }
+                else
+                {
+                    throw new ArgumentException("Unsupported property type.");
+                }
             }
-            throw new Exception("UserId not found in the JSON response.");
+            throw new Exception($"{propertyName} not found in the JSON response.");
         }
         throw new HttpRequestException($"Failed to retrieve session details. Status code: {response.StatusCode}");
+    }
+    
+    public async Task<string> GetUserId(string sessionId)
+    {
+        return await GetSessionDetail<string>(sessionId, "userId");
+    }
+
+    public async Task<int> GetRole(string sessionId)
+    {
+        return await GetSessionDetail<int>(sessionId, "role");
     }
 }

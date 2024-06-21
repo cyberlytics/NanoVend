@@ -60,4 +60,25 @@ public class CrmApiClientTests
         
         Assert.ThrowsAsync<HttpRequestException>(() => _apiClient.GetUserId(sessionId));
     }
+    
+    [Test]
+    public void GetRole_ShouldReturnRole_WhenApiResponseIsSuccessful()
+    {
+        _mockHandler.Protected()
+            .Setup<Task<HttpResponseMessage>>(
+                "SendAsync",
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(new HttpResponseMessage
+            {
+                StatusCode = HttpStatusCode.OK,
+                Content = new StringContent("{\"role\":1}")
+            });
+
+        const string sessionId = "validSessionId";
+        
+        var result = _apiClient.GetRole(sessionId).Result;
+        
+        Assert.That(result, Is.EqualTo(1));
+    }
 }

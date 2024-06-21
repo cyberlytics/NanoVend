@@ -12,7 +12,7 @@ namespace OrderProcessingTests;
 [TestFixture]
 public class ShoppingCartControllerTests
 {
-    private Mock<ILogger<ShoppingCartService>> _mockLogger;
+    private Mock<ILogger<ShoppingCartController>> _mockLogger;
     private Mock<IShoppingCartService> _mockShoppingCartService;
     private Mock<ICrmApiClient> _mockCrmApiClient;
     private ShoppingCartController _controller;
@@ -27,7 +27,7 @@ public class ShoppingCartControllerTests
         var mockCollection = new Mock<IMongoCollection<ShoppingCart>>();
         mockDatabase.Setup(d => d.GetCollection<ShoppingCart>(It.IsAny<string>(), 
             It.IsAny<MongoCollectionSettings>())).Returns(mockCollection.Object);
-        _mockLogger = new Mock<ILogger<ShoppingCartService>>();
+        _mockLogger = new Mock<ILogger<ShoppingCartController>>();
         _mockShoppingCartService = new Mock<IShoppingCartService>();
         _mockCrmApiClient = new Mock<ICrmApiClient>();
         _controller = new ShoppingCartController(_mockLogger.Object, _mockShoppingCartService.Object, _mockCrmApiClient.Object);

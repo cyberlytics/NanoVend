@@ -29,4 +29,9 @@ public class OrderService : IOrderService
             throw new KeyNotFoundException("Order not found with id: " + orderId);
         return order;
     }
+
+    public Task ApplyShippingOption(int orderId, string shippingOptionId)
+    {
+        throw new NotImplementedException();
+    }
 }

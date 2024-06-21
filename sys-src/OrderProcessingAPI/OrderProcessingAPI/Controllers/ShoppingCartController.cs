@@ -11,11 +11,11 @@ namespace OrderProcessingAPI.Controllers;
 [Route("[controller]")]
 public class ShoppingCartController : ControllerBase
 {
-    private readonly ILogger<ShoppingCartService> _logger;
+    private readonly ILogger<ShoppingCartController> _logger;
     private readonly IShoppingCartService _shoppingCartService;
     private readonly ICrmApiClient _crmApiClient;
 
-    public ShoppingCartController(ILogger<ShoppingCartService> logger, IShoppingCartService shoppingCartService, ICrmApiClient crmApiClient)
+    public ShoppingCartController(ILogger<ShoppingCartController> logger, IShoppingCartService shoppingCartService, ICrmApiClient crmApiClient)
     {
         _logger = logger;
         _shoppingCartService = shoppingCartService;
