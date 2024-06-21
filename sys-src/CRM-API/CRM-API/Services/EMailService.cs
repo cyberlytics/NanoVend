@@ -5,7 +5,7 @@ namespace NV_CRM_Service.Services;
 
 public class EMailService
 {
-    public static void SendEmail(string to, string subject, string body)
+    public virtual void SendEmail(string to, string subject, string body)
     {
         string from = "bcn.nanovend@gmail.com";
         try

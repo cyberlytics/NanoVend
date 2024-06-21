@@ -16,7 +16,7 @@ public class AddressORM
         _addresses = database.GetCollection<Address>(config.GetSection("DBConnection:AddressCollectionName").Value);
     }
     
-    public async Task<GetAddressDTO> CreateAddress(CreateAddressCommand command, Guid userId)
+    public virtual async Task<GetAddressDTO> CreateAddress(CreateAddressCommand command, Guid userId)
     {
         var shippingAddress = new ShippingAddress()
         {

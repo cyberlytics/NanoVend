@@ -5,7 +5,7 @@ namespace NV_CRM_Service.Services;
 
 public class LoginService
 {
-    public LoginSession login(List<User> users, string password, Guid sessionId)
+    public virtual LoginSession login(List<User> users, string password, Guid sessionId)
     {
         if (users.Count == 0)
         {
