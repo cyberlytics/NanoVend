@@ -20,9 +20,12 @@ public class Product
     public uint? Price { get; set; }
     [BsonElement("listed_since")] public DateTime ListedSince { get; set; }
     [BsonElement("listed")] public bool Listed { get; set; }
+    [BsonElement("stock")] public uint Stock { get; set; }
     [BsonElement("last_modified")] public DateTime? LastModified { get; set; }
-    [BsonElement("unique_hash")] public string? UniqueHash { get; set; }
-    
+    [BsonElement("length")] public uint? Length { get; set; }
+    [BsonElement("width")] public uint? Width { get; set; }
+    [BsonElement("height")] public uint? Height { get; set; }
+    [BsonElement("weight")] public uint? Weight { get; set; }
 }
 
 public class GetProduct : Product

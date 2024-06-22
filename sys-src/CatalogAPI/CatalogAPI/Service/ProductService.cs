@@ -73,7 +73,7 @@ public class ProductService: IProductService
     
     public async Task<Product> GetProductAsync(string id)
     {
-        var objectId = PareseObjectId(id);
+        var objectId = ParseObjectId(id);
         var filter = Builders<Product>.Filter.Eq("_id", objectId);
         var result = await _products.Get(filter);
         return result.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
@@ -94,7 +94,7 @@ public class ProductService: IProductService
     
     public async Task<Product> RemoveProductAsync(string id)
     {
-        var objectId = PareseObjectId(id);
+        var objectId = ParseObjectId(id);
         var filter = Builders<Product>.Filter.Eq("_id", objectId);
         var result = await _products.Get(filter);
         if (result == null || !result.Any())
@@ -109,7 +109,7 @@ public class ProductService: IProductService
         return result.FirstOrDefault();
     }
 
-    private static ObjectId PareseObjectId(string id)
+    private static ObjectId ParseObjectId(string id)
     {
         bool canParse = ObjectId.TryParse(id, out var objectId);
         if (!canParse)
@@ -122,7 +122,7 @@ public class ProductService: IProductService
 
     public async Task<Product> UpdateProductAsync(string id, ProductUpdateParameter productUpdate)
     {
-        var objectId = PareseObjectId(id);
+        var objectId = ParseObjectId(id);
         var filter = Builders<Product>.Filter.Eq("_id", objectId);
         
         var result = await _products.Update(filter,productUpdate.GetDefinition());
