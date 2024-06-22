@@ -9,7 +9,11 @@ public class GetSessionIdQueyHandler
     {
         
     }
-    public async Task<Guid> handle()
+    /// <summary>
+    /// Creates a new Session Id
+    /// </summary>
+    /// <returns></returns>
+    public Guid Handle()
     {
         return Guid.NewGuid();
     }

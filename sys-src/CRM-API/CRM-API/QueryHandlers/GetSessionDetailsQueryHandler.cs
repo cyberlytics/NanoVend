@@ -12,14 +12,14 @@ public interface IGetSessionDetailsQueryHandler
 public class GetSessionDetailsQueryHandler : IGetSessionDetailsQueryHandler
 {
     
-    private readonly UserORM _userService;
-    public GetSessionDetailsQueryHandler() {
-        _userService = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+    private readonly UserOrm _userService;
+    public GetSessionDetailsQueryHandler(UserOrm userService){
+        _userService = userService;
     }
     
     public async Task<LoginSession> Handle(GetSessionDetailsQuery query)
     {
-        return _userService.GetSessionById(query.sessionId);
+        return await _userService.GetSessionById(query.SessionId);
     }
     
 }

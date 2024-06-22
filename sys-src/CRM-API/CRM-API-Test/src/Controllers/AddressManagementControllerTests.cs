@@ -46,10 +46,10 @@ public class AddressManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDTO();
-        var commandResult = new GetAddressDTO()
+        var dto = new CreateAddressDto();
+        var commandResult = new GetAddressDto()
         {
-            BillingAddress = new GetBillingAddressDTO()
+            BillingAddress = new GetBillingAddressDto()
             {
                 City = "Test City",
                 Country = "Test Country",
@@ -57,7 +57,7 @@ public class AddressManagementControllerTests
                 ZipCode = 12345,
                 HouseNumber = "123"
             },
-            ShippingAddress = new GetShippingAddressDTO()
+            ShippingAddress = new GetShippingAddressDto()
             {
                 City = "Test City",
                 Country = "Test Country",
@@ -68,7 +68,7 @@ public class AddressManagementControllerTests
         };
 
         _createAddressCommandHandlerMock
-            .Setup(handler => handler.handle(It.IsAny<CreateAddressCommand>(), It.IsAny<Guid>()))
+            .Setup(handler => handler.Handle(It.IsAny<CreateAddressCommand>()))
             .ReturnsAsync(commandResult);
 
         // Act
@@ -96,7 +96,7 @@ public class AddressManagementControllerTests
             });
 
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDTO();
+        var dto = new CreateAddressDto();
 
         // Act
         var result = await _controller.CreateAddress(sessionId, dto);
@@ -112,10 +112,10 @@ public class AddressManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDTO();
+        var dto = new CreateAddressDto();
 
         _createAddressCommandHandlerMock
-            .Setup(handler => handler.handle(It.IsAny<CreateAddressCommand>(), It.IsAny<Guid>()))
+            .Setup(handler => handler.Handle(It.IsAny<CreateAddressCommand>()))
             .ThrowsAsync(new ArgumentException("Invalid data"));
 
         // Act

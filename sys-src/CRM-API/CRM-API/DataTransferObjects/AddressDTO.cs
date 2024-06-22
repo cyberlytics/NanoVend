@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace NV_CRM_Service.DataTransferObjects;
 
-public class AddressTemplateDTO
+public class AddressTemplateDto
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
@@ -25,37 +25,37 @@ public class AddressTemplateDTO
     public string Country { get; set; }
 }
 
-public class CreateBillingAddressDTO : AddressTemplateDTO
+public class CreateBillingAddressDto : AddressTemplateDto
 {
     
 }
 
-public class CreateShippingAddressDTO : AddressTemplateDTO
+public class CreateShippingAddressDto : AddressTemplateDto
 {
     
 }
-public class CreateAddressDTO
+public class CreateAddressDto
 {
-    public CreateShippingAddressDTO ShippingAddress { get; set; }
-    public bool sameAsShipping { get; set; }
-    public CreateBillingAddressDTO? BillingAddress { get; set; }
+    public CreateShippingAddressDto ShippingAddress { get; set; }
+    public bool SameAsShipping { get; set; }
+    public CreateBillingAddressDto? BillingAddress { get; set; }
 }
 
-public class GetBillingAddressDTO : AddressTemplateDTO
+public class GetBillingAddressDto : AddressTemplateDto
 {
     
 }
 
-public class GetShippingAddressDTO : AddressTemplateDTO
+public class GetShippingAddressDto : AddressTemplateDto
 {
     
 }
-public class GetAddressDTO
+public class GetAddressDto
 {
-    public GetShippingAddressDTO ShippingAddress { get; set; }
-    public GetBillingAddressDTO BillingAddress { get; set; }
+    public GetShippingAddressDto ShippingAddress { get; set; }
+    public GetBillingAddressDto BillingAddress { get; set; }
 }
-public class AddressDTO
+public class AddressDto
 {
     
 }

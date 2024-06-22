@@ -7,9 +7,9 @@ public class CreateAddressCommand
 {
     public Guid Id { get; }
     public Guid UserId { get; }
-    public CreateAddressDTO Dto { get; }
+    public CreateAddressDto Dto { get; }
     
-    public CreateAddressCommand(CreateAddressDTO dto, LoginSession session)
+    public CreateAddressCommand(CreateAddressDto dto, LoginSession session)
     {
         Id = Guid.NewGuid();
         UserId = session.UserId;

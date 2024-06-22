@@ -5,21 +5,21 @@ namespace NV_CRM_Service.Aggregates;
 /// </summary>
 public class LoginSession
 {
-    private Guid userId;
-    private User.Role role;
+    private Guid _userId;
+    private User.Role _role;
     private Guid _id;
 
     public Guid UserId
     {
         get
         {
-            return userId;
+            return _userId;
         }
         set
         {
-            if (userId == null || userId == Guid.Empty)
+            if (_userId == Guid.Empty)
             {
-                userId = value;
+                _userId = value;
             }
         }
     }
@@ -40,13 +40,13 @@ public class LoginSession
     {
         get
         {
-            return role;
+            return _role;
         }
         init
         {
-            if (role == null)
+            if (_role == null)
             {
-                role = value;
+                _role = value;
             }
         }
     }

@@ -5,18 +5,18 @@ using NV_CRM_Service.DataTransferObjects;
 
 namespace CRM_API.EntityFramework;
 
-public class AddressORM
+public class AddressOrm
 {
     private readonly IMongoCollection<Address> _addresses;
     
-    public AddressORM(IConfiguration config)
+    public AddressOrm(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
         var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
         _addresses = database.GetCollection<Address>(config.GetSection("DBConnection:AddressCollectionName").Value);
     }
     
-    public virtual async Task<GetAddressDTO> CreateAddress(CreateAddressCommand command, Guid userId)
+    public virtual async Task<GetAddressDto> CreateAddress(CreateAddressCommand command)
     {
         var shippingAddress = new ShippingAddress()
         {
@@ -27,7 +27,7 @@ public class AddressORM
             Country = command.Dto.ShippingAddress.Country
         };
         var billingAddress = new BillingAddress();
-        if(command.Dto.sameAsShipping)
+        if(command.Dto.SameAsShipping)
         {
             billingAddress.City =  shippingAddress.City;
             billingAddress.Country = shippingAddress.Country;
@@ -46,15 +46,15 @@ public class AddressORM
         var address = new Address()
         {
             Id = command.Id,
-            UserId = userId,
+            UserId = command.UserId,
             ShippingAddress = shippingAddress,
             BillingAddress = billingAddress, 
             CreatedAt = DateTime.Now
         };
         await _addresses.InsertOneAsync(address);
-        var getAddress = new GetAddressDTO()
+        var getAddress = new GetAddressDto()
         {
-            ShippingAddress = new GetShippingAddressDTO()
+            ShippingAddress = new GetShippingAddressDto()
             {
                 Street = address.ShippingAddress.Street,
                 HouseNumber = address.ShippingAddress.HouseNumber,
@@ -62,7 +62,7 @@ public class AddressORM
                 City = address.ShippingAddress.City,
                 Country = address.ShippingAddress.Country
             },
-            BillingAddress = new GetBillingAddressDTO()
+            BillingAddress = new GetBillingAddressDto()
             {
                 Street = address.BillingAddress.Street,
                 HouseNumber = address.BillingAddress.HouseNumber,

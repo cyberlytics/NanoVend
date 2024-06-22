@@ -7,26 +7,26 @@ namespace NV_CRM_Service.CommandHandlers;
 
 public interface ILoginCommandHandler
 {
-    Task<LoginSession> handle(LoginCommand command, Guid sessionId);
+    Task<LoginSession> Handle(LoginCommand command, Guid sessionId);
 }
 
 public class LoginCommandHandler: ILoginCommandHandler
 {
-    private readonly UserORM _userORM;
+    private readonly UserOrm _userOrm;
     private readonly LoginService _loginService;
-    public LoginCommandHandler()
+    public LoginCommandHandler(UserOrm userService, LoginService loginService)
     {
-        _userORM = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
-        _loginService = new LoginService();
+        _userOrm = userService;
+        _loginService = loginService;
     }
 
-    public async Task<LoginSession> handle(LoginCommand command, Guid sessionId)
+    public async Task<LoginSession> Handle(LoginCommand command, Guid sessionId)
     {
-        var users = _userORM.GetByEmail(command.EMailAddress);
+        var users = _userOrm.GetByEmail(command.EMailAddress);
         try
         {
-            var session = _loginService.login(users, command.Password, sessionId);
-            _userORM.CreateSession(session);
+            var session = _loginService.Login(users, command.Password, sessionId);
+            _userOrm.CreateSession(session);
             return session;
         }
         catch(Exception e)

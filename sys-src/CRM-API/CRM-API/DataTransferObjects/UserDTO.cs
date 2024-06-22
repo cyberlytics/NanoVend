@@ -3,7 +3,7 @@ using NV_CRM_Service.Aggregates;
 
 namespace NV_CRM_Service.DataTransferObjects;
 
-public class UserDTO
+public class UserDto
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]
@@ -14,11 +14,11 @@ public class UserDTO
     public string LastName { get; set; }
 }
 
-public class GetUserDTO : UserDTO
+public class GetUserDto : UserDto
 {
 }
 
-public class CreateUserDTO : UserDTO
+public class CreateUserDto : UserDto
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]

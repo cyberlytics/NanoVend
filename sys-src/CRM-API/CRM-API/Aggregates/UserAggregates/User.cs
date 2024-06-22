@@ -13,25 +13,25 @@ public class User
     }
         
 
-    private Guid id;
-    private string firstName;
-    private string lastName;
-    private string eMailAddress;
-    private string password;
-    private string phoneNumber;
-    private Role role;
-    private DateTime createdAt;
-    private DateTime modifiedAt;
+    private Guid _id;
+    private string _firstName;
+    private string _lastName;
+    private string _eMailAddress;
+    private string _password;
+    private string _phoneNumber;
+    private Role _role;
+    private DateTime _createdAt;
+    private DateTime _modifiedAt;
 
     public Guid Id
     {
         get
         {
-            return id;
+            return _id;
         }
         set
         {
-            id = value;
+            _id = value;
         }
     }
 
@@ -39,11 +39,11 @@ public class User
     {
         get
         {
-            return firstName;
+            return _firstName;
         }
         set
         {
-            firstName = value;
+            _firstName = value;
         }
     }
     
@@ -51,11 +51,11 @@ public class User
     {
         get
         {
-            return lastName;
+            return _lastName;
         }
         set
         {
-            lastName = value;
+            _lastName = value;
         }
     }
 
@@ -63,13 +63,13 @@ public class User
     {
         get
         {
-            return eMailAddress;
+            return _eMailAddress;
         }
         set
         {
             if (Regex.IsMatch(value, @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$"))
             {
-                eMailAddress = value;
+                _eMailAddress = value;
             }
             else
             {
@@ -82,11 +82,11 @@ public class User
     {
         get
         {
-            return password;
+            return _password;
         }
         set
         {
-            password = value;
+            _password = value;
         }
     }
 
@@ -94,11 +94,11 @@ public class User
     {
         get
         {
-            return phoneNumber;
+            return _phoneNumber;
         }
         set
         {
-            phoneNumber = value;
+            _phoneNumber = value;
         }
     }
 
@@ -106,11 +106,11 @@ public class User
     {
         get
         {
-            return role;
+            return _role;
         }
         set
         {
-            role = value;
+            _role = value;
         }
     }
 
@@ -118,13 +118,13 @@ public class User
     {
         get
         {
-            return createdAt;
+            return _createdAt;
         }
         set
         {
-            if (createdAt == DateTime.MinValue)
+            if (_createdAt == DateTime.MinValue)
             {
-                createdAt = value;
+                _createdAt = value;
             }
         }
     }
@@ -133,12 +133,12 @@ public class User
     {
         get
         {
-            return modifiedAt;
+            return _modifiedAt;
         }
 
         set
         {
-            modifiedAt = value;
+            _modifiedAt = value;
         }
     }
 

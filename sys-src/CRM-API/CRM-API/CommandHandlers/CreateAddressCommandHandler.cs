@@ -7,20 +7,20 @@ namespace NV_CRM_Service.CommandHandlers;
 
 public interface ICreateAddressCommandHandler
 {
-    Task<GetAddressDTO> handle(CreateAddressCommand command, Guid userId);
+    Task<GetAddressDto> Handle(CreateAddressCommand command);
 }
 
 public class CreateAddressCommandHandler : ICreateAddressCommandHandler
 {
-    private readonly AddressORM _addressService;
+    private readonly AddressOrm _addressService;
 
-    public CreateAddressCommandHandler(AddressORM addressService)
+    public CreateAddressCommandHandler(AddressOrm addressService)
     {
         _addressService = addressService;
     }
 
-    public async Task<GetAddressDTO> handle(CreateAddressCommand command, Guid userId)
+    public async Task<GetAddressDto> Handle(CreateAddressCommand command)
     {
-        return await _addressService.CreateAddress(command, userId);
+        return await _addressService.CreateAddress(command);
     }
 }

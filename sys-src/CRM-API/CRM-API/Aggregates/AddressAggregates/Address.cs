@@ -4,39 +4,62 @@ namespace CRM_API.Aggregates.AddressAggregates;
 
 public class Address
 {
-    private Guid id;
+    private Guid _id;
     
-    private Guid userId;
+    private Guid _userId;
     
-    private ShippingAddress shippingAddress;
+    private ShippingAddress _shippingAddress = null!;
     
-    private BillingAddress billingAddress;
+    private BillingAddress _billingAddress = null!;
     
-    private DateTime createdAt;
+    private DateTime _createdAt;
 
-    private DateTime updatedAt;
+    private DateTime _updatedAt;
     
+    public Address()
+    {
+    }
+
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="userId"></param>
+    /// <param name="shippingAddress"></param>
+    /// <param name="billingAddress"></param>
+    /// <param name="createdAt"></param>
+    /// <param name="updatedAt"></param>
+    public Address(Guid id, Guid userId, ShippingAddress shippingAddress, BillingAddress billingAddress, DateTime createdAt, DateTime updatedAt)
+    {
+        _id = id;
+        _userId = userId;
+        _shippingAddress = shippingAddress;
+        _billingAddress = billingAddress;
+        _createdAt = createdAt;
+        _updatedAt = updatedAt;
+    }
+
     public Guid Id
     {
-        get { return id; }
-        init { id = value; }
+        get { return _id; }
+        init { _id = value; }
     }
     
     public Guid UserId
     {
-        get { return userId; }
-        init { userId = value; }
+        get { return _userId; }
+        init { _userId = value; }
     }
     
     public ShippingAddress ShippingAddress 
     {
         get
         {
-            return shippingAddress;
+            return _shippingAddress;
         }
         set
         {
-            shippingAddress = value;
+            _shippingAddress = value;
         }
     }
     
@@ -44,11 +67,11 @@ public class Address
     {
         get
         {
-            return billingAddress;
+            return _billingAddress;
         }
         set
         {
-            billingAddress = value;
+            _billingAddress = value;
         }
     }
     
@@ -56,11 +79,11 @@ public class Address
     {
         get
         {
-            return createdAt;
+            return _createdAt;
         }
         set
         {
-            createdAt = value;
+            _createdAt = value;
         }
     }
     
@@ -68,11 +91,11 @@ public class Address
     {
         get
         {
-            return updatedAt;
+            return _updatedAt;
         }
         set
         {
-            updatedAt = value;
+            _updatedAt = value;
         }
     }
 }

@@ -24,7 +24,7 @@ public class AddressManagementController:ControllerBase
     [HttpPost("Addresses/{sessionId}")]
     public async Task<IActionResult> CreateAddress(
         [Required][FromRoute] Guid sessionId,
-        [FromBody] CreateAddressDTO dto,
+        [FromBody] CreateAddressDto dto,
         CancellationToken cancellationToken = default)
     {
         var requestUri = "http://nanovend-crm.eu-central-1.elasticbeanstalk.com/UserManagement/SessionDetails/" + sessionId;
@@ -51,7 +51,7 @@ public class AddressManagementController:ControllerBase
         
         try
         {
-            var ret = await _createAddressCommandHandler.handle(command, loginSession.UserId);
+            var ret = await _createAddressCommandHandler.Handle(command);
             return Created(new Uri("about:blank"), ret);
         }
         catch (ArgumentException e)

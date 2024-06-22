@@ -2,12 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace NV_CRM_Service.DataTransferObjects;
 
-public class LoginDTO
+public class LoginDto
 {
     
 }
 
-public class GetLoginDTO : LoginDTO
+public class GetLoginDto : LoginDto
 {
     [Required(AllowEmptyStrings = false)]
     [StringLength(64)]

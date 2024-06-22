@@ -2,25 +2,25 @@ namespace CRM_API.Aggregates.AddressAggregates;
 
 public class AddressTemplate
 {
-    private string street;
+    private string _street = null!;
 
-    private string houseNumber;
+    private string _houseNumber;
 
-    private int zipCode;
+    private int _zipCode;
 
-    private string city;
+    private string _city;
 
-    private string country;
+    private string _country;
 
     public string Street
     {
         get
         {
-            return street;
+            return _street;
         }
         set
         {
-            street = value;
+            _street = value;
         }
     }
 
@@ -28,11 +28,11 @@ public class AddressTemplate
     {
         get
         {
-            return houseNumber;
+            return _houseNumber;
         }
         set
         {
-            houseNumber = value;
+            _houseNumber = value;
         }
     }
 
@@ -40,11 +40,11 @@ public class AddressTemplate
     {
         get
         {
-            return zipCode;
+            return _zipCode;
         }
         set
         {
-            zipCode = value;
+            _zipCode = value;
         }
     }
     
@@ -52,11 +52,11 @@ public class AddressTemplate
     {
         get
         {
-            return city;
+            return _city;
         }
         set
         {
-            city = value;
+            _city = value;
         }
     }
     
@@ -64,11 +64,11 @@ public class AddressTemplate
     {
         get
         {
-            return country;
+            return _country;
         }
         set
         {
-            country = value;
+            _country = value;
         }
     }
 }

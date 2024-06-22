@@ -1,91 +1,83 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using CRM_API.EntityFramework;
+using Microsoft.Extensions.Configuration;
+using Moq;
 using NV_CRM_Service.Aggregates;
+using NV_CRM_Service.CommandHandlers;
 using NV_CRM_Service.Commands;
 using NV_CRM_Service.Services;
 using Xunit;
-using Moq;
-using Microsoft.Extensions.Configuration;
-using NV_CRM_Service.CommandHandlers;
 
-namespace NV_CRM_Service.Tests.CommandHandlers
+public class LoginCommandHandlerTests
 {
-    public class LoginCommandHandlerTests
+    private readonly Mock<UserOrm> _userOrmMock;
+    private readonly Mock<LoginService> _loginServiceMock;
+    private readonly LoginCommandHandler _handler;
+
+    public LoginCommandHandlerTests()
     {
-        private readonly Mock<UserORM> _mockUserORM;
-        private readonly Mock<LoginService> _mockLoginService;
-        private readonly LoginCommandHandler _handler;
+        _userOrmMock = new Mock<UserOrm>(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+        _loginServiceMock = new Mock<LoginService>();
+        _handler = new LoginCommandHandler(_userOrmMock.Object, _loginServiceMock.Object);
+    }
 
-        public LoginCommandHandlerTests()
+    [Fact]
+    public async Task Handle_ValidCredentials_ReturnsSession()
+    {
+        // Arrange
+        var command = new LoginCommand
         {
-            // Create mocks
-            _mockUserORM = new Mock<UserORM>(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
-            _mockLoginService = new Mock<LoginService>();
-
-            // Create the handler
-            _handler = new LoginCommandHandler();
-
-            // Use reflection to inject mocked dependencies
-            var handlerType = typeof(LoginCommandHandler);
-            handlerType.GetField("_userORM", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(_handler, _mockUserORM.Object);
-            handlerType.GetField("_loginService", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(_handler, _mockLoginService.Object);
-        }
-
-        [Fact]
-        public async Task Handle_ValidCredentials_ReturnsLoginSession()
+            EMailAddress = "test@example.com",
+            Password = "password123"
+        };
+        var sessionId = Guid.NewGuid();
+        var user = new User()
         {
-            // Arrange
-            var command = new LoginCommand { EMailAddress = "test@example.in", Password = "password" };
-            var sessionId = Guid.NewGuid();
-            var userId = Guid.NewGuid();
-            var users = new List<User> { new User(){EMailAddress = "test@example.in", Password = "password", Id = userId} };
-            var expectedSession = new LoginSession(){UserId = userId, Role = User.Role.User, Id = sessionId};
-
-            _mockUserORM.Setup(u => u.GetByEmail(command.EMailAddress)).Returns(users);
-            _mockLoginService.Setup(l => l.login(users, command.Password, sessionId)).Returns(expectedSession);
-
-            // Act
-            var result = await _handler.handle(command, sessionId);
-            
-            // Assert
-            Assert.Equal(expectedSession, result);
-            _mockUserORM.Verify(u => u.GetByEmail(command.EMailAddress), Times.Once);
-            _mockUserORM.Verify(u => u.CreateSession(expectedSession), Times.Once);
-        }
-
-        [Fact]
-        public async Task Handle_InvalidCredentials_ThrowsException()
+            Id = Guid.NewGuid(),
+            EMailAddress = command.EMailAddress,
+            Password = command.Password
+        };
+        var loginSession = new LoginSession
         {
-            // Arrange
-            var command = new LoginCommand { EMailAddress = "test@example.in", Password = "wrong_password" };
-            var sessionId = Guid.NewGuid();
-            var users = new List<User> { new User() };
+            UserId = user.Id,
+            Id = sessionId,
+            Role = User.Role.User
+        };
+        var users = new List<User> { user };
 
-            _mockUserORM.Setup(u => u.GetByEmail(command.EMailAddress)).Returns(users);
-            _mockLoginService.Setup(l => l.login(users, command.Password, sessionId)).Throws<Exception>();
+        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).Returns(users);
+        _loginServiceMock.Setup(ls => ls.Login(users, command.Password, sessionId)).Returns(loginSession);
 
-            // Act & Assert
-            await Assert.ThrowsAsync<Exception>(() => _handler.handle(command, sessionId));
-            _mockUserORM.Verify(u => u.CreateSession(It.IsAny<LoginSession>()), Times.Never);
-        }
+        // Act
+        var result = await _handler.Handle(command, sessionId);
 
-        [Fact]
-        public async Task Handle_UserNotFound_ThrowsException()
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(sessionId, result.Id);
+        _userOrmMock.Verify(u => u.GetByEmail(command.EMailAddress), Times.Once);
+        _loginServiceMock.Verify(ls => ls.Login(users, command.Password, sessionId), Times.Once);
+        _userOrmMock.Verify(u => u.CreateSession(result), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_InvalidCredentials_ThrowsException()
+    {
+        // Arrange
+        var command = new LoginCommand
         {
-            // Arrange
-            var command = new LoginCommand { EMailAddress = "nonexistent@example.com", Password = "password" };
-            var sessionId = Guid.NewGuid();
+            EMailAddress = "test@example.com",
+            Password = "wrongpassword"
+        };
+        var sessionId = Guid.NewGuid();
 
-            _mockUserORM.Setup(u => u.GetByEmail(command.EMailAddress)).Returns(new List<User>());
-            _mockLoginService.Setup(l => l.login(It.IsAny<List<User>>(), It.IsAny<string>(), It.IsAny<Guid>()))
-                .Throws(new Exception("login should not be called when no users are found"));
+        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).Returns<List<User>>(null); // Simulate user not found
+        _loginServiceMock.Setup(ls => ls.Login(It.IsAny<List<User>>(), It.IsAny<string>(), It.IsAny<Guid>())).Throws(new Exception("Login failed"));
 
-            // Act & Assert
-            await Assert.ThrowsAsync<Exception>(() => _handler.handle(command, sessionId));
-            _mockLoginService.Verify(l => l.login(It.IsAny<List<User>>(), It.IsAny<string>(), It.IsAny<Guid>()), Times.Once);
-            _mockUserORM.Verify(u => u.CreateSession(It.IsAny<LoginSession>()), Times.Never);
-        }
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(() => _handler.Handle(command, sessionId));
+        _userOrmMock.Verify(u => u.GetByEmail(command.EMailAddress), Times.Once);
+        _loginServiceMock.Verify(ls => ls.Login(It.IsAny<List<User>>(), It.IsAny<string>(), It.IsAny<Guid>()), Times.Once);
+        _userOrmMock.Verify(u => u.CreateSession(It.IsAny<LoginSession>()), Times.Never);
     }
 }

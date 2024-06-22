@@ -5,15 +5,15 @@ namespace NV_CRM_Service.Commands;
 public class CreateUserCommand
 {
     public Guid Id { get; }
-    public CreateUserDTO Dto { get; }
+    public CreateUserDto Dto { get; }
 
-    public CreateUserCommand(Guid id, CreateUserDTO dto)
+    public CreateUserCommand(Guid id, CreateUserDto dto)
     {
         Id = id;
         Dto = dto;
     }
     
-    public CreateUserCommand(CreateUserDTO dto)
+    public CreateUserCommand(CreateUserDto dto)
     {
         Id = Guid.NewGuid();
         Dto = dto;

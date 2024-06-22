@@ -4,12 +4,12 @@ using NV_CRM_Service.Commands;
 
 namespace CRM_API.EntityFramework;
 
-public class UserORM
+public class UserOrm
 {
     private readonly IMongoCollection<User> _users;
     private readonly IMongoCollection<LoginSession> _sessions;
 
-    public UserORM(IConfiguration config)
+    public UserOrm(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
         var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
@@ -23,7 +23,7 @@ public class UserORM
     }
     
     
-    public virtual User CreateUserORM(CreateUserCommand command)
+    public virtual User CreateUserOrm(CreateUserCommand command)
     {
         var user = new User()
         {
@@ -56,8 +56,8 @@ public class UserORM
         return session;
     }
     
-    public virtual LoginSession GetSessionById(Guid sessionId)
+    public virtual async Task<LoginSession> GetSessionById(Guid sessionId)
     {
-        return _sessions.Find(session => session.Id == sessionId).FirstOrDefault();
+        return await _sessions.Find(session => session.Id == sessionId).FirstOrDefaultAsync();
     }
 }

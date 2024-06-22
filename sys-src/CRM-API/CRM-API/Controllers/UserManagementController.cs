@@ -30,11 +30,11 @@ public class UserManagementController: ControllerBase
     /// </summary>
     /// <param name="cancellationToken"></param>
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDto))]
     public async Task<IActionResult> GetSessionId(CancellationToken cancellationToken = default)
     {
         var handler = new GetSessionIdQueyHandler();
-        var ret = await handler.handle();
+        var ret = handler.Handle();
         return Ok(ret);
     }
     
@@ -43,7 +43,7 @@ public class UserManagementController: ControllerBase
     /// </summary>
     /// <param name="cancellationToken"></param>
     [HttpGet("SessionDetails/{sessionId}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDto))]
     public async Task<IActionResult> GetSessionDetails(
         [Required][FromRoute] Guid sessionId,
         CancellationToken cancellationToken = default)
@@ -59,17 +59,17 @@ public class UserManagementController: ControllerBase
     /// <param name="dto">Create User DTO</param>
     /// <param name="cancellationToken"></param>
     [HttpPost("Users/{sessionId}")]
-    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> CreateUser(
         [Required][FromRoute] Guid sessionId,
-        [FromBody] CreateUserDTO dto,
+        [FromBody] CreateUserDto dto,
         CancellationToken cancellationToken = default)
     {
         var command = new CreateUserCommand(dto);
         try
         {
-            var ret = await _createUserCommandHandler.handle(command, sessionId);
+            var ret = await _createUserCommandHandler.Handle(command, sessionId);
             return Created(new Uri("about:blank"), ret);
         }
         catch (ArgumentException e)
@@ -84,17 +84,17 @@ public class UserManagementController: ControllerBase
     /// <param name="dto">LoginDTO</param>
     /// <param name="cancellationToken"></param>
     [HttpPost("Login/{sessionId}")]
-    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDTO))]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(GetUserDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> LoginUser(
         [Required][FromRoute] Guid sessionId,
-        [FromBody] GetLoginDTO dto,
+        [FromBody] GetLoginDto dto,
         CancellationToken cancellationToken = default)
     {
         var command = new LoginCommand(dto);
         try
         {
-            var ret = await _loginCommandHandler.handle(command, sessionId);
+            var ret = await _loginCommandHandler.Handle(command, sessionId);
             return Created(new Uri("about:blank"), ret);
         }
         catch (Exception e)
