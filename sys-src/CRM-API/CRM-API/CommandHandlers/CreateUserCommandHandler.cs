@@ -10,11 +10,15 @@ public interface ICreateUserCommandHandler
     Task<GetUserDTO> handle(CreateUserCommand command, Guid sessionId);
 }
 
-public class CreateUserCommandHandler
+public class CreateUserCommandHandler : ICreateUserCommandHandler
 {
-    private UserORM _userService;
-    public CreateUserCommandHandler() {
-        _userService = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
+    private readonly UserORM _userService;
+    private readonly EMailService _eMailService;
+
+    public CreateUserCommandHandler(UserORM userService)
+    {
+        _userService = userService;
+        _eMailService = new EMailService();
     }
 
     public async Task<GetUserDTO> handle(CreateUserCommand command, Guid sessionId)
@@ -25,7 +29,7 @@ public class CreateUserCommandHandler
         }
         var user = _userService.CreateUserORM(command);
         var session = _userService.CreateSession(user.Id, sessionId, user.UserRole);
-        EMailService.SendEmail(user.EMailAddress, "Your NanoVend Registration",
+        _eMailService.SendEmail(user.EMailAddress, "Your NanoVend Registration",
             "Dear " + user.FirstName + " " + user.LastName + ",\n your E-Mail-Address was registered on NanoVend.\nSincerly,\nYour NanoVend Team");
         return new GetUserDTO()
         {

@@ -1,10 +1,33 @@
 using System.Reflection;
+using CRM_API.EntityFramework;
+using CRM_API.QueryHandlers;
 using Microsoft.OpenApi.Models;
+using NV_CRM_Service.CommandHandlers;
 using NV_CRM_Service.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddHttpClient();
+
+builder.Services.AddTransient<AddressORM>(provider =>
+{
+    var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+    return new AddressORM(configuration);
+});
+builder.Services.AddTransient<UserORM>(provider =>
+{
+    var configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+    return new UserORM(configuration);
+});
+
+builder.Services.AddTransient<ICreateUserCommandHandler, CreateUserCommandHandler>();
+builder.Services.AddTransient<ILoginCommandHandler, LoginCommandHandler>();
+builder.Services.AddTransient<ICreateAddressCommandHandler, CreateAddressCommandHandler>();
+builder.Services.AddTransient<IGetSessionDetailsQueryHandler, GetSessionDetailsQueryHandler>();
+
+// Other service registrations
+builder.Services.AddControllers();
 
 builder.Services.AddControllers();
 
@@ -25,8 +48,9 @@ var app = builder.Build();
 app.UseHttpsRedirection();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
+// TODO: Uncomment if testing is done
+// if (app.Environment.IsDevelopment())
+// {
     app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI(/*c =>
@@ -34,7 +58,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
         c.RoutePrefix = string.Empty; // Serve the UI at the app's root
     }*/);
-}
+// }
 
 
 

@@ -17,13 +17,13 @@ public class UserORM
         _sessions = database.GetCollection<LoginSession>(config.GetSection("DBConnection:SessionCollectionName").Value);
     }
     
-    public List<User> GetByEmail(string eMail)
+    public virtual List<User> GetByEmail(string eMail)
     {
         return _users.Find(user => user.EMailAddress == eMail).ToList();
     }
     
     
-    public User CreateUserORM(CreateUserCommand command)
+    public virtual User CreateUserORM(CreateUserCommand command)
     {
         var user = new User()
         {
@@ -38,21 +38,26 @@ public class UserORM
         return user;
     }
 
-    public LoginSession CreateSession(Guid userId, Guid sessionId, User.Role role)
+    public virtual LoginSession CreateSession(Guid userId, Guid sessionId, User.Role role)
     {
         var session = new LoginSession()
         {
             UserId = userId,
-            SessionId = sessionId,
+            Id = sessionId,
             Role = role
         };
         _sessions.InsertOne(session);
         return session;
     }
     
-    public LoginSession CreateSession(LoginSession session)
+    public virtual LoginSession CreateSession(LoginSession session)
     {
         _sessions.InsertOne(session);
         return session;
+    }
+    
+    public virtual LoginSession GetSessionById(Guid sessionId)
+    {
+        return _sessions.Find(session => session.Id == sessionId).FirstOrDefault();
     }
 }

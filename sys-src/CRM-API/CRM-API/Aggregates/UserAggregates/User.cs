@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using System.Text.RegularExpressions;
 
 namespace NV_CRM_Service.Aggregates;
 
@@ -66,8 +67,14 @@ public class User
         }
         set
         {
-            //TODO: Validation necessary
-            eMailAddress = value;
+            if (Regex.IsMatch(value, @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$"))
+            {
+                eMailAddress = value;
+            }
+            else
+            {
+                throw new ArgumentException("Invalid E-Mail Address");
+            }
         }
     }
 
