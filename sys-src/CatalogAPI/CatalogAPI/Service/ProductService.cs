@@ -97,16 +97,16 @@ public class ProductService: IProductService
         var objectId = ParseObjectId(id);
         var filter = Builders<Product>.Filter.Eq("_id", objectId);
         var result = await _products.Get(filter);
-        if (result == null || !result.Any())
+        if (result.FirstOrDefault() == null || !result.Any())
         {
             throw new KeyNotFoundException("Product not found");
         }
         var deleteResult = await _products.Delete(filter);
-        if(deleteResult.DeletedCount == 0 || deleteResult.IsAcknowledged == false)
+        if(deleteResult is {IsAcknowledged: true, DeletedCount: > 0})
         {
-            throw new InvalidOperationException("Product could not be deleted");
+            return result.FirstOrDefault() ?? throw new KeyNotFoundException("Product not found");
         }
-        return result.FirstOrDefault();
+        throw new InvalidOperationException("Product could not be deleted");
     }
 
     private static ObjectId ParseObjectId(string id)
@@ -116,7 +116,6 @@ public class ProductService: IProductService
         {
             throw new InvalidOperationException("Invalid id");
         }
-
         return objectId;
     }
 

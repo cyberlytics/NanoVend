@@ -99,7 +99,7 @@ public class ProductController : ControllerBase
         }
     }
     
-    [HttpPut("Remove/{id}")]
+    [HttpDelete("Remove/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveProduct(string id)
