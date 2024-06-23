@@ -75,13 +75,20 @@ public class ProductServiceTest
             Name = "Test Product",
             Manufacturer = "Test Manufacturer",
             Description = "Test Description",
+            Category = "Test Category",
+            Listed = true,
             Price = 100
         };
         
         var productParameters = new ProductParameter()
         {
             Name = "Test Product",
-            Manufacturer = "Test Manufacturer"
+            Manufacturer = "Test Manufacturer",
+            Category = "Test Category",
+            Description = "Test Description",
+            Listed = true,
+            MinPrice = 50,
+            MaxPrice = 150
         };
         
         _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
@@ -114,24 +121,6 @@ public class ProductServiceTest
     }
     
     [Test]
-    public async Task AddProductToCatalogSuccess()
-    {
-        // Arrange
-        var name = "Test Product";
-        var manufacturer = "Test Manufacturer";
-        var description = "Test Description";
-        var price = (uint) 100;
-        
-        // Act
-        var result = await _service.CreateProductAsync(name, description, manufacturer, price);
-        
-        // Assert
-        _mockDb.Verify(d => d.Create(result), Times.Once);
-        ClassicAssert.AreEqual(name, result.Name);
-        Assert.That(manufacturer == result.Manufacturer, "Manufacturer is equal");
-    }
-
-    [Test]
     public async Task AddProductToCatalogObject()
     {
         // Arrange
@@ -151,43 +140,171 @@ public class ProductServiceTest
         ClassicAssert.AreEqual(product.Name, result.Name);
         Assert.That(product.Manufacturer == result.Manufacturer, "Manufacturer is equal");
     }
-    
+
     [Test]
-    public void AddProductToCatalogDuplicate()
+    public void AddProductToCatalogObjectExists()
     {
-        // Arrange
-        var name = "Test Product";
-        var manufacturer = "Test Manufacturer";
-        var description = "Test Description";
-        uint price = 100;
-        
+        //Arrange
         var product = new Product()
         {
-            Manufacturer = manufacturer,
-            Description = description,
-            Price = price
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
         };
-        
         _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
             .Returns(Task.FromResult(new List<Product> {product}));
         
-        // Act
-        // Assert
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateProductAsync(name, description, manufacturer, price));
+        //Act
+        //Assert
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateProductAsync(product));
     }
     
-    
-    [TestCase(null)]
-    [TestCase("")]
-    public void AddProductToCatalogFailureName(string name)
+    [Test]
+    public async Task RemoveProductFromCatalogSuccess()
     {
         // Arrange
-        var manufacturer = "Test Manufacturer";
-        var description = "Test Description";
-        uint price = 100;
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        var id = ObjectId.GenerateNewId();
+        
+        var mockDeleteResult = new Mock<DeleteResult>();
+        mockDeleteResult.Setup(d => d.DeletedCount).Returns(1);
+        mockDeleteResult.Setup(d => d.IsAcknowledged).Returns(true);
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        _mockDb.Setup(db => db.Delete(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(mockDeleteResult.Object));
+        
+        // Act
+        var result = await _service.RemoveProductAsync(id.ToString());
+        
+        // Assert
+        _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Once);
+        Assert.That(result == product, "Product is equal");
+    }
+    
+    [Test]
+    public void RemoveProductFromCatalogProductNotFound()
+    {
+        // Arrange
+        var id = ObjectId.GenerateNewId();
+        
+        var mockDeleteResult = new Mock<DeleteResult>();
+        mockDeleteResult.Setup(d => d.DeletedCount).Returns(1);
+        mockDeleteResult.Setup(d => d.IsAcknowledged).Returns(true);
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product>()));
+        _mockDb.Setup(db => db.Delete(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(mockDeleteResult.Object));
         
         // Act
         // Assert
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateProductAsync(name, description, manufacturer, price));
+        _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Never);
+        Assert.ThrowsAsync<KeyNotFoundException>(async () => await _service.RemoveProductAsync(id.ToString()));
+    }
+    
+    [Test]
+    public void RemoveProductFromCatalogProductDeleteUnsuccessful()
+    {
+        // Arrange
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        var id = ObjectId.GenerateNewId();
+        
+        var mockDeleteResult = new Mock<DeleteResult>();
+        mockDeleteResult.Setup(d => d.DeletedCount).Returns(0);
+        mockDeleteResult.Setup(d => d.IsAcknowledged).Returns(false);
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        _mockDb.Setup(db => db.Delete(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(mockDeleteResult.Object));
+        
+        // Act
+        // Assert
+        _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Never);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.RemoveProductAsync(id.ToString()));
+    }
+    
+    [Test]
+    public void UpdateProductInCatalogSuccess()
+    {
+        // Arrange
+        var productUpdate = new ProductUpdateParameter()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description"
+        };
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        var id = ObjectId.GenerateNewId();
+        
+        var mockUpdateResult = new Mock<UpdateResult>();
+        mockUpdateResult.Setup(u => u.ModifiedCount).Returns(1);
+        mockUpdateResult.Setup(u => u.IsAcknowledged).Returns(true);
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        _mockDb.Setup(db => db.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()))
+            .Returns(Task.FromResult(mockUpdateResult.Object));
+        
+        // Act
+        var result = _service.UpdateProductAsync(id.ToString(), productUpdate);
+        
+        // Assert
+        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Once);
+        Assert.That(result.Result == product, "Product is equal");
+    }
+    
+    [Test]
+    public void UpdateProductInCatalogProductNotFound()
+    {
+        // Arrange
+        var productUpdate = new ProductUpdateParameter()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description"
+        };
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100
+        };
+        var id = ObjectId.GenerateNewId();
+        
+        var mockUpdateResult = new Mock<UpdateResult>();
+        mockUpdateResult.Setup(u => u.ModifiedCount).Returns(0);
+        mockUpdateResult.Setup(u => u.IsAcknowledged).Returns(false);
+        
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product>(){product}));
+        _mockDb.Setup(db => db.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()));
+        
+        // Act
+        // Assert
+        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Never);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.UpdateProductAsync(id.ToString(), productUpdate));
     }
 }

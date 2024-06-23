@@ -7,6 +7,8 @@ public interface IDbLayer
 {
     Task<List<Product>> Get(FilterDefinition<Product> filter);
     Task<Product> Create(Product product);
+    Task<DeleteResult> Delete(FilterDefinition<Product> filter);
+    Task<UpdateResult> Update(FilterDefinition<Product> filter, UpdateDefinition<Product> update);
 }
 
 public class DbLayer: IDbLayer
@@ -35,5 +37,17 @@ public class DbLayer: IDbLayer
     {
         await _products.InsertOneAsync(product);
         return product;
+    }
+    
+    public async Task<DeleteResult> Delete(FilterDefinition<Product> filter)
+    {
+        var result = await _products.DeleteOneAsync(filter);
+        return result;
+    }
+    
+    public async Task<UpdateResult> Update(FilterDefinition<Product> filter, UpdateDefinition<Product> update)
+    {
+        var result = await _products.UpdateOneAsync(filter, update);
+        return result;
     }
 }
