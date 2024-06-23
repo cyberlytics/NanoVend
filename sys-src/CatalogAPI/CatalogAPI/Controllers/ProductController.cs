@@ -136,4 +136,21 @@ public class ProductController : ControllerBase
             return NotFound(e.Message);
         }
     }
+    
+    [HttpPut("Update/Stock/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateStock(string id, [FromBody] uint newStock)
+    {
+        try
+        {
+            var result = await _productService.UpdateStockAsync(id, newStock);
+            return Ok(result);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error updating stock");
+            return NotFound(e.Message);
+        }
+    }
 }

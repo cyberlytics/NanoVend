@@ -13,6 +13,7 @@ public interface IProductService
     Task<List<Product>> GetProductsAsync(ProductParameter productParameters);
     Task<Product> RemoveProductAsync(string id);
     Task<Product> UpdateProductAsync(string id, ProductUpdateParameter product);
+    Task<Product> UpdateStockAsync(string id, uint stock);
 }
 public class ProductService: IProductService
 {
@@ -128,6 +129,20 @@ public class ProductService: IProductService
         
         var newProduct = await _products.Get(filter);
         
+        if(result is { IsAcknowledged: true, ModifiedCount: > 0 })
+        {
+            return newProduct.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
+        }
+        throw new InvalidOperationException("Product could not be updated");
+    }
+    
+    public async Task<Product> UpdateStockAsync(string id, uint stock)
+    {
+        var objectId = ParseObjectId(id);
+        var filter = Builders<Product>.Filter.Eq("_id", objectId);
+        var update = Builders<Product>.Update.Set("stock", stock);
+        var result = await _products.Update(filter, update);
+        var newProduct = await _products.Get(filter);
         if(result is { IsAcknowledged: true, ModifiedCount: > 0 })
         {
             return newProduct.FirstOrDefault() ?? throw new InvalidOperationException("Product not found");
