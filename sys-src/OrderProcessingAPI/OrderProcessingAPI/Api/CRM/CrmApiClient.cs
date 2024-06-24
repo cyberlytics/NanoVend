@@ -1,7 +1,6 @@
 using System.Text.Json;
-using OrderProcessingAPI.Api.CRM;
 
-namespace OrderProcessingAPI.Api;
+namespace OrderProcessingAPI.Api.CRM;
 
 /// <summary>
 /// Communication with the CRM API

@@ -2,6 +2,7 @@ using System.Net;
 using Moq;
 using Moq.Protected;
 using OrderProcessingAPI.Api;
+using OrderProcessingAPI.Api.CRM;
 
 namespace OrderProcessingTests;
 
