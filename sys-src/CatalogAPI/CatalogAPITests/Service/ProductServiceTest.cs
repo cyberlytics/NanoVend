@@ -245,15 +245,11 @@ public class ProductServiceTest
         // Arrange
         var productUpdate = new ProductUpdateParameter()
         {
-            Name = "Test Product",
-            Manufacturer = "Test Manufacturer",
-            Description = "Test Description"
+            Price = 50
         };
-        var product = new Product()
+        var originalProduct = new Product()
         {
             Name = "Test Product",
-            Manufacturer = "Test Manufacturer",
-            Description = "Test Description",
             Price = 100
         };
         var id = ObjectId.GenerateNewId();
@@ -263,7 +259,7 @@ public class ProductServiceTest
         mockUpdateResult.Setup(u => u.IsAcknowledged).Returns(true);
         
         _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
-            .Returns(Task.FromResult(new List<Product> {product}));
+            .Returns(Task.FromResult(new List<Product> {originalProduct}));
         _mockDb.Setup(db => db.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()))
             .Returns(Task.FromResult(mockUpdateResult.Object));
         
@@ -272,7 +268,7 @@ public class ProductServiceTest
         
         // Assert
         _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Once);
-        Assert.That(result.Result == product, "Product is equal");
+        Assert.That(result.Result == originalProduct, "Product is equal");
     }
     
     [Test]
@@ -306,5 +302,55 @@ public class ProductServiceTest
         // Assert
         _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Never);
         Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.UpdateProductAsync(id.ToString(), productUpdate));
+    }
+
+    [Test]
+    public void UpdateStock_Success()
+    {
+        //Arrange
+        var product = new Product()
+        {
+            Name = "Test Product",
+            Manufacturer = "Test Manufacturer",
+            Description = "Test Description",
+            Price = 100,
+            Stock = 10
+        };
+        var id = ObjectId.GenerateNewId();
+        uint newStock = 20;
+        var mockUpdateResult = new Mock<UpdateResult>();
+        mockUpdateResult.Setup(u => u.ModifiedCount).Returns(1);
+        mockUpdateResult.Setup(u => u.IsAcknowledged).Returns(true);
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product> {product}));
+        _mockDb.Setup(db => db.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()).Result)
+            .Returns(mockUpdateResult.Object);
+
+        //Act
+        var result = _service.UpdateStockAsync(id.ToString(), newStock);
+        
+        //Assert
+        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Once);
+        Assert.That(result.Result == product, "Product is equal");
+    }
+    
+    [Test]
+    public void UpdateStock_ProductNotFound()
+    {
+        //Arrange
+        var id = ObjectId.GenerateNewId();
+        uint newStock = 20;
+        var mockUpdateResult = new Mock<UpdateResult>();
+        mockUpdateResult.Setup(u => u.ModifiedCount).Returns(0);
+        mockUpdateResult.Setup(u => u.IsAcknowledged).Returns(false);
+        _mockDb.Setup(db => db.Get(It.IsAny<FilterDefinition<Product>>()))
+            .Returns(Task.FromResult(new List<Product>()));
+        _mockDb.Setup(db => db.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()).Result)
+            .Returns(mockUpdateResult.Object);
+
+        //Act
+        //Assert
+        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Never);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.UpdateStockAsync(id.ToString(), newStock));
     }
 }

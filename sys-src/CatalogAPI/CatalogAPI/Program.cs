@@ -1,3 +1,4 @@
+using CatalogAPI.Api.CRM;
 using CatalogAPI.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IProductService>(provider => 
     new ProductService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build()));
+builder.Services.AddScoped<ICrmApiClient, CrmApiClient>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
