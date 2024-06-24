@@ -125,8 +125,13 @@ public class ProductController : ControllerBase
     [HttpPut("Update/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductUpdateParameter productUpdate)
+    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductUpdateParameter productUpdate, [Required] Guid authentication)
     {
+        var userRole = await _crmApiClient.GetRole(authentication.ToString());
+        if (userRole != (int) Role.Seller && userRole != (int) Role.Administrator)
+        {
+            return Unauthorized("User is not authorized to perform this Action");
+        }
         try
         {
             var result = await _productService.UpdateProductAsync(id, productUpdate);

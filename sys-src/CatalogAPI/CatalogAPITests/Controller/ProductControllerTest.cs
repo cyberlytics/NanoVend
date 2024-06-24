@@ -166,9 +166,10 @@ public class ProductControllerTest
         // Arrange
         var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
         _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         
         // Act
-        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter(), authentication:new Guid());
         var okResult = (OkObjectResult) result;
         
         // Assert
@@ -180,9 +181,11 @@ public class ProductControllerTest
     {
         //Arrange
         _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        
         
         //Act
-        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter(), authentication:new Guid());
         //Assert
         Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
     }
