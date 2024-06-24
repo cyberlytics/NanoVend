@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CatalogAPI;
+using CatalogAPI.Api.CRM;
 using CatalogAPI.Controllers;
 using CatalogAPI.Models;
 using CatalogAPI.Service;
@@ -20,6 +21,7 @@ public class ProductControllerTest
     private Mock<IDbLayer> _mockDbLayer;
     private Mock<IProductService> _mockProductService;
     private Mock<ILogger<ProductService>> _mockLogger;
+    private Mock<ICrmApiClient> _mockCrmApiClient;
     private ProductController _productController;
     
     [SetUp]
@@ -28,7 +30,8 @@ public class ProductControllerTest
         _mockDbLayer = new Mock<IDbLayer>();
         _mockProductService = new Mock<IProductService>();
         _mockLogger = new Mock<ILogger<ProductService>>();
-        _productController = new ProductController(_mockLogger.Object, _mockProductService.Object);
+        _mockCrmApiClient = new Mock<ICrmApiClient>();
+        _productController = new ProductController(_mockLogger.Object, _mockProductService.Object, _mockCrmApiClient.Object);
     }
     
     [Test]
@@ -39,10 +42,12 @@ public class ProductControllerTest
         _mockDbLayer.Setup(x => x.Get(It.IsAny<FilterDefinition<Product>>())).ReturnsAsync(new List<Product>());
         _mockDbLayer.Setup(x => x.Create(It.IsAny<Product>())).ReturnsAsync(expectedProduct);
         _mockProductService.Setup(x => x.CreateProductAsync(It.IsAny<Product>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        Guid guid = Guid.NewGuid();
         
         
         // Act
-        var result = await _productController.AddProduct(expectedProduct);
+        var result = await _productController.AddProduct(expectedProduct,guid);
         
         // Assert
         Assert.That(result, Is.InstanceOf<CreatedAtActionResult>());
@@ -55,17 +60,40 @@ public class ProductControllerTest
             }
             );
     }
-    
+
+    [Test]
+    public async Task AddProduct_ReturnsNotAuthorized()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
+        _mockDbLayer.Setup(x => x.Get(It.IsAny<FilterDefinition<Product>>())).ReturnsAsync(new List<Product>());
+        _mockDbLayer.Setup(x => x.Create(It.IsAny<Product>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.CreateProductAsync(It.IsAny<Product>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
+        Guid guid = Guid.NewGuid();
+        
+        
+        // Act
+        var result = await _productController.AddProduct(expectedProduct,guid);
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
+        var createdResult = (UnauthorizedObjectResult) result;
+        Assert.That(createdResult.StatusCode, Is.EqualTo(401));
+    }
+
     [Test]
     public async Task AddProduct_ReturnsDuplicate()
     {
         // Arrange
         var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
-        _mockDbLayer.Setup(x => x.Get(It.IsAny<FilterDefinition<Product>>())).ReturnsAsync(new List<Product>(){expectedProduct});
+        _mockDbLayer.Setup(x => x.Get(It.IsAny<FilterDefinition<Product>>())).ReturnsAsync([expectedProduct]);
         _mockDbLayer.Setup(x => x.Create(It.IsAny<Product>())).ThrowsAsync(new InvalidOperationException("Product already exists"));
         _mockProductService.Setup(x => x.CreateProductAsync(It.IsAny<Product>())).ThrowsAsync(new InvalidOperationException("Product already exists"));
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        Guid guid = Guid.NewGuid();
         // Act
-        var result = await _productController.AddProduct(expectedProduct);
+        var result = await _productController.AddProduct(expectedProduct,guid);
         
         // Assert
         Assert.That(result, Is.InstanceOf<ConflictObjectResult>());
@@ -102,7 +130,7 @@ public class ProductControllerTest
         // Assert
         Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
     }
-    
+
     [Test]
     public async Task GetProductByFilter_Success()
     {
@@ -138,9 +166,10 @@ public class ProductControllerTest
         // Arrange
         var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
         _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         
         // Act
-        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter(), authentication:new Guid());
         var okResult = (OkObjectResult) result;
         
         // Assert
@@ -152,9 +181,11 @@ public class ProductControllerTest
     {
         //Arrange
         _mockProductService.Setup(x => x.UpdateProductAsync(It.IsAny<string>(), It.IsAny<ProductUpdateParameter>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        
         
         //Act
-        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter());
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter(), authentication:new Guid());
         //Assert
         Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
     }
@@ -198,5 +229,60 @@ public class ProductControllerTest
         
         // Assert
         Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+    }
+
+    [Test]
+    public async Task UpdateStock_Success()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        Guid guid = Guid.NewGuid();
+        
+        // Act
+        var result = await _productController.UpdateStock(guid.ToString(), 2, Guid.NewGuid());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var okResult = (OkObjectResult) result;
+        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+        _mockProductService.Verify(service => 
+            service.UpdateStockAsync(guid.ToString(), 2), Times.Once);
+    }
+    
+    [Test]
+    public async Task UpdateStock_Unauthorized()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
+        Guid guid = Guid.NewGuid();
+        
+        // Act
+        var result = await _productController.UpdateStock(guid.ToString(), 2, Guid.NewGuid());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
+        var unauthorizedResult = (UnauthorizedObjectResult) result;
+        Assert.That(unauthorizedResult.StatusCode, Is.EqualTo(401));
+    }
+
+    [Test]
+    public async Task UpdateStock_Failure()
+    {
+        // Arrange
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
+        Guid guid = Guid.NewGuid();
+        
+        // Act
+        var result = await _productController.UpdateStock(guid.ToString(), 2, Guid.NewGuid());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        var notFoundResult = (NotFoundObjectResult) result;
+        Assert.That(notFoundResult.StatusCode, Is.EqualTo(404));
     }
 }

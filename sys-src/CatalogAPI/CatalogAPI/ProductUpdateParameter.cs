@@ -5,17 +5,23 @@ namespace CatalogAPI;
 
 public class ProductUpdateParameter 
 {
-    public int? Price { get; set; }
-    public string? Manufacturer { get; set; }
-    public string? Name { get; set; }
-    public string? Description { get; set; }
-    public string? Category { get; set; }
-    public bool? Listed { get; set; }
+    public int? Price { get; init; }
+    public string? Manufacturer { get; init; }
+    public string? Name { get; init; }
+    public string? Description { get; init; }
+    public string? Category { get; init; }
+    public bool? Listed { get; init; }
+    public uint? Stock { get; init; }
+    public uint? Length { get; init; }
+    public uint? Width { get; init; }
+    public uint? Height { get; init; }
+    public uint? Weight { get; init; }
 
     public UpdateDefinition<Product> GetDefinition()
     {
         var update = Builders<Product>.Update.Set("lastModified", DateTime.Now);
         var updateList = new List<UpdateDefinition<Product>>();
+        updateList.Add(update);
         if (Price != null)
         {
             updateList.Add(Builders<Product>.Update.Set("price", Price));
@@ -39,6 +45,26 @@ public class ProductUpdateParameter
         if (Description != null)
         {
             updateList.Add(Builders<Product>.Update.Set("description", Description));
+        }
+        if (Stock != null)
+        {
+            updateList.Add(Builders<Product>.Update.Set("stock", Stock));
+        }
+        if (Length != null)
+        {
+            updateList.Add(Builders<Product>.Update.Set("length", Length));
+        }
+        if (Width != null)
+        {
+            updateList.Add(Builders<Product>.Update.Set("width", Width));
+        }
+        if (Height != null)
+        {
+            updateList.Add(Builders<Product>.Update.Set("height", Height));
+        }
+        if (Weight != null)
+        {
+            updateList.Add(Builders<Product>.Update.Set("weight", Weight));
         }
         update = Builders<Product>.Update.Combine(updateList);
 

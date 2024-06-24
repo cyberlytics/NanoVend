@@ -1,4 +1,5 @@
-using System.Net;
+using System.ComponentModel.DataAnnotations;
+using CatalogAPI.Api.CRM;
 using Microsoft.AspNetCore.Mvc;
 using CatalogAPI.Models;
 using CatalogAPI.Service;
@@ -11,11 +12,13 @@ public class ProductController : ControllerBase
 {
     private readonly ILogger<ProductService> _logger;
     private readonly IProductService _productService;
+    private readonly ICrmApiClient _crmApiClient;
     
-    public ProductController(ILogger<ProductService> logger, IProductService productService)
+    public ProductController(ILogger<ProductService> logger, IProductService productService, ICrmApiClient crmApiClient)
     {
         _logger = logger;
         _productService = productService;
+        _crmApiClient = crmApiClient;
     }
     
     [HttpGet]
@@ -77,8 +80,14 @@ public class ProductController : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> AddProduct([FromBody] Product product)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> AddProduct([FromBody] Product product,[Required] Guid authentication)
     {
+        var userRole = await _crmApiClient.GetRole(authentication.ToString());
+        if (userRole != (int) Role.Seller && userRole != (int) Role.Administrator)
+        {
+            return Unauthorized("User is not authorized to perform this Action");
+        }
         Product newProduct;
         try
         {
@@ -88,15 +97,8 @@ public class ProductController : ControllerBase
         {
             return Conflict(e.Message);
         }
-        try
-        {
-            return CreatedAtAction(nameof(AddProduct), newProduct);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Error creating product");
-            return BadRequest(e.Message);
-        }
+        return CreatedAtAction(nameof(AddProduct), newProduct);
+        
     }
     
     [HttpDelete("Remove/{id}")]
@@ -123,8 +125,13 @@ public class ProductController : ControllerBase
     [HttpPut("Update/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductUpdateParameter productUpdate)
+    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductUpdateParameter productUpdate, [Required] Guid authentication)
     {
+        var userRole = await _crmApiClient.GetRole(authentication.ToString());
+        if (userRole != (int) Role.Seller && userRole != (int) Role.Administrator)
+        {
+            return Unauthorized("User is not authorized to perform this Action");
+        }
         try
         {
             var result = await _productService.UpdateProductAsync(id, productUpdate);
@@ -133,6 +140,28 @@ public class ProductController : ControllerBase
         catch (InvalidOperationException e)
         {
             _logger.LogError(e, "Error updating product");
+            return NotFound(e.Message);
+        }
+    }
+    
+    [HttpPut("Update/Stock/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateStock(string id, [FromBody] uint newStock, [Required] Guid authentication)
+    {
+        var userRole = await _crmApiClient.GetRole(authentication.ToString());
+        if (userRole != (int) Role.Seller && userRole != (int) Role.Administrator)
+        {
+            return Unauthorized("User is not authorized to perform this Action");
+        }
+        try
+        {
+            var result = await _productService.UpdateStockAsync(id, newStock);
+            return Ok(result);
+        }
+        catch (InvalidOperationException e)
+        {
+            _logger.LogError(e, "Error updating stock");
             return NotFound(e.Message);
         }
     }
