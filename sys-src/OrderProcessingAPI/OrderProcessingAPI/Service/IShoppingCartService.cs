@@ -1,0 +1,11 @@
+using OrderProcessingAPI.Models;
+
+namespace OrderProcessingAPI.Service;
+
+public interface IShoppingCartService
+{
+    Task<ShoppingCart> CreateCartAsync(string userId);
+    Task<ShoppingCart> GetCartByCartIdAsync(string cartId);
+    Task<ShoppingCart> GetCartByUserIdAsync(string userId);
+    Task AddItemToCart(string cartId, CartItem newItem);
+}
