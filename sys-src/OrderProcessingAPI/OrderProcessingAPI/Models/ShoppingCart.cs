@@ -27,18 +27,6 @@ public class ShoppingCart
     /// </summary>
     [BsonElement("items")]
     public List<CartItem> Items { get; set; } = new List<CartItem>();
-
-    /// <summary>
-    /// Total price of all items in the shopping cart
-    /// <para>The price of every item is taken and multiplied by its quantity. The result will then be added
-    /// to the total price</para>
-    /// </summary>
-    [BsonElement("total")]
-    public decimal Total
-    {
-        get { return Items.Sum(item => item.Price * item.Quantity); }
-    }
-
 }
 
 /// <summary>
@@ -57,20 +45,4 @@ public class CartItem
     /// </summary>
     [BsonElement("quantity")]
     public int Quantity { get; set; }
-    
-    /// <summary>
-    /// Size of the product, if applicable
-    /// </summary>
-    public string? Size { get; set; }
-    
-    /// <summary>
-    /// Color of the product, if applicable
-    /// </summary>
-    public string? Color { get; set; }
-    
-    /// <summary>
-    /// Single price of the product
-    /// </summary>
-    [BsonElement("price")]
-    public decimal Price { get; set; }
 }

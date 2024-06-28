@@ -1,3 +1,4 @@
+using OrderProcessingAPI.Api.Catalogue;
 using OrderProcessingAPI.Models;
 
 namespace OrderProcessingAPI.Service;
@@ -68,16 +69,23 @@ public class ShoppingCartService : IShoppingCartService
     /// Adds an item to the shopping cart
     /// </summary>
     /// <param name="cartId">The id of the shopping cart to which the item should be added</param>
-    /// <param name="newItem">The <see cref="CartItem"/> to be added to the shopping cart</param>
+    /// <param name="productId">The id of the product to be added to she shopping cart</param>
+    /// <param name="quantity">The quantity of the product to be added</param>
     /// <exception cref="InvalidOperationException">If no shopping cart with the id was found</exception>
-    public async Task AddItemToCart(string cartId, CartItem newItem)
+    public async Task AddItemToCart(string cartId, string productId, int quantity)
     {
+        // create a new shopping cart item
+        var cartItem = new CartItem
+        {
+            ProductId = productId,
+            Quantity = quantity
+        };
+        
         // filter for the specific shopping cart
         var filter = Builders<ShoppingCart>.Filter.Eq(cart => cart.Id, cartId);
         
-        // update-statement to create a new shopping cart item and update total price of shopping cart
-        var update = Builders<ShoppingCart>.Update.Push(cart => cart.Items, newItem)
-            .Inc(cart => cart.Total, newItem.Price * newItem.Quantity);
+        // update-statement to create a new shopping cart item
+        var update = Builders<ShoppingCart>.Update.Push(cart => cart.Items, cartItem);
         
         // execute update statement to update database
         var result = await _shoppingCartCollection.UpdateOneAsync(filter, update);
@@ -170,5 +178,35 @@ public class ShoppingCartService : IShoppingCartService
         {
             throw new InvalidOperationException($"No shopping cart with ID {cartId} was found to clear.");
         }
+    }
+
+    /// <summary>
+    /// Calculates the total price of all products in the shopping cart.
+    /// </summary>
+    /// <param name="cartId">The cart on which the calculation is based on</param>
+    /// <param name="productPrices">Dictionary with the up-to-date prices of the products.
+    /// For getting the prices see <see cref="CatalogueApiClient.GetProductPrices"/>/></param>
+    /// <returns></returns>
+    /// <exception cref="KeyNotFoundException">If no shopping cart with the corresponding Id was found</exception>
+    public async Task<decimal> GetShoppingCartTotalPrice(string cartId, Dictionary<string, decimal> productPrices)
+    {
+        // find the shopping cart with the given id
+        var shoppingCart = await _shoppingCartCollection.Find(cart => cart.Id == cartId).FirstOrDefaultAsync();
+        if (shoppingCart == null)
+        {
+            throw new KeyNotFoundException($"No shopping cart with ID {cartId} was found.");
+        }
+
+        decimal totalPrice = 0;
+        // calculate the total price of the items the shopping cart
+        foreach (var item in shoppingCart.Items)
+        {
+            if (productPrices.TryGetValue(item.ProductId, out var price))
+            {
+                totalPrice += price * item.Quantity;
+            }
+        }
+
+        return totalPrice;
     }
 }

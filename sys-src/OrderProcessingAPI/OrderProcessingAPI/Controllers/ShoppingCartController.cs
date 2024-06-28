@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using OrderProcessingAPI.Api;
+using OrderProcessingAPI.Api.Catalogue;
 using OrderProcessingAPI.Api.CRM;
 using OrderProcessingAPI.Models;
 using OrderProcessingAPI.Service;
@@ -14,12 +14,14 @@ public class ShoppingCartController : ControllerBase
     private readonly ILogger<ShoppingCartController> _logger;
     private readonly IShoppingCartService _shoppingCartService;
     private readonly ICrmApiClient _crmApiClient;
+    private readonly ICatalogueApiClient _catalogueApiClient;
 
-    public ShoppingCartController(ILogger<ShoppingCartController> logger, IShoppingCartService shoppingCartService, ICrmApiClient crmApiClient)
+    public ShoppingCartController(ILogger<ShoppingCartController> logger, IShoppingCartService shoppingCartService, ICrmApiClient crmApiClient, ICatalogueApiClient catalogueApiClient)
     {
         _logger = logger;
         _shoppingCartService = shoppingCartService;
         _crmApiClient = crmApiClient;
+        _catalogueApiClient = catalogueApiClient;
     }
 
     /// <summary>
@@ -86,22 +88,24 @@ public class ShoppingCartController : ControllerBase
     /// Adds an item to the shopping cart
     /// </summary>
     /// <param name="sessionId">Id of the session of the user to determine to which cart the item will be added</param>
-    /// <param name="item">Item to be added</param>
+    /// <param name="productId">Id of the product to be added to the cart</param>
+    /// <param name="quantity">Quantity of the product to be added</param>
     /// <returns></returns>
     [HttpPost("{sessionId:guid}/items")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> AddItemToCart([Required][FromRoute] Guid sessionId, [FromBody] CartItem item)
+    public async Task<IActionResult> AddItemToCart([Required][FromRoute] Guid sessionId, 
+        [Required] string productId, [Required] int quantity)
     {
         try
         {   
             var cart = await GetCart(sessionId);
             if (cart.Id == null) return BadRequest("Cart not found.");
-            await _shoppingCartService.AddItemToCart(cart.Id, item);
+            await _shoppingCartService.AddItemToCart(cart.Id, productId, quantity);
             return Ok();
 
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
             return BadRequest(ex.Message);
         }
@@ -202,6 +206,58 @@ public class ShoppingCartController : ControllerBase
         {
             _logger.LogError(ex, "Failed to clear the cart.");
             return StatusCode(500, "An unexpected error occurred while clearing the cart.");
+        }
+    }
+    
+    /// <summary>
+    /// Calculates the total price of all combined items in the shopping cart of a user
+    /// </summary>
+    /// <param name="sessionId">SessionId of the user whose shopping cart will be used for calculation</param>
+    /// <returns></returns>
+    [HttpGet("{sessionId:guid}/cart/total")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetShoppingCartTotalPrice([Required][FromRoute]Guid sessionId)
+    {
+        try
+        {
+            var cart = await GetCart(sessionId);
+            var productIds = cart.Items.Select(item => item.ProductId).Distinct();
+            var productPrices = await _catalogueApiClient.GetProductPrices(productIds);
+            if (cart.Id == null)
+            {
+                return NotFound($"Cart {cart.Id} not found.");
+            }
+            var totalPrice = await _shoppingCartService.GetShoppingCartTotalPrice(cart.Id ,productPrices);
+            return Ok(totalPrice);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+    
+    /// <summary>
+    /// Returns detailed Information of all the products in the shopping cart of the user that belongs to the given sessionId
+    /// </summary>
+    /// <param name="sessionId">SessionId of the user</param>
+    /// <returns></returns>
+    [HttpGet("{sessionId:guid}/cart/products")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetDetailedProductsInCart([Required][FromRoute]Guid sessionId)
+    {
+        try
+        {
+            var shoppingCart = await GetCart(sessionId);
+            var productIds = shoppingCart.Items.Select(item => item.ProductId).Distinct();
+            var products = await _catalogueApiClient.GetProductDetailsForIds(productIds);
+            return Ok(products);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
         }
     }
 }
