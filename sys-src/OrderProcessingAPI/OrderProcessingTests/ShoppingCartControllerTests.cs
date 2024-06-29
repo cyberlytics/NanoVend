@@ -435,7 +435,7 @@ public class ShoppingCartControllerTests
         
         var result = await _controller.GetShoppingCartTotalPrice(sessionId);
         
-        Assert.IsInstanceOf<NotFoundObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
         var notFoundResult = result as NotFoundObjectResult;
         Assert.That(notFoundResult?.Value, Is.EqualTo($"Cart {cart.Id} not found."));
     }
@@ -456,7 +456,7 @@ public class ShoppingCartControllerTests
         
         var result = await _controller.GetShoppingCartTotalPrice(sessionId);
         
-        Assert.IsInstanceOf<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
         var badRequestResult = result as BadRequestObjectResult;
         Assert.That(badRequestResult?.Value, Is.EqualTo("Test exception"));
     }
@@ -486,7 +486,7 @@ public class ShoppingCartControllerTests
         
         var result = await _controller.GetDetailedProductsInCart(sessionId);
         
-        Assert.IsInstanceOf<OkObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
         var okResult = result as OkObjectResult;
         Assert.That(okResult?.Value, Is.EqualTo(products));
     }
@@ -510,7 +510,7 @@ public class ShoppingCartControllerTests
         
         var result = await _controller.GetDetailedProductsInCart(sessionId);
         
-        Assert.IsInstanceOf<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
         var badRequestResult = result as BadRequestObjectResult;
         Assert.That(badRequestResult?.Value, Is.EqualTo("Test exception"));
     }

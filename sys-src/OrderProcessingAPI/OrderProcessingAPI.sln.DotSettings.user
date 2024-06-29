@@ -4,9 +4,12 @@
 	
 	
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=2732516c_002Dcd11_002D4da7_002Da8f3_002Dbaca2e07a382/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCartAsync_ShouldCreateNewCart" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A::net8.0::OrderProcessingTests.ShoppingCartControllerTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A::net8.0::OrderProcessingTests.ShoppingCartServiceTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
+  &lt;Or&gt;&#xD;
+    &lt;ProjectFile&gt;B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A/f:ShoppingCartServiceTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A/f:ShoppingCartControllerTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A/f:CrmApiClientTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A/f:ShippingControllerTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;B0DCFBEC-418F-4B3A-BD72-E70B6CF5005A/f:ShippingServiceTests.cs&lt;/ProjectFile&gt;&#xD;
+  &lt;/Or&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	</wpf:ResourceDictionary>

@@ -9,23 +9,28 @@ namespace OrderProcessingAPI.Controllers;
 public class OrderController : ControllerBase
 {
     private readonly IOrderService _orderService;
+    private readonly ILogger<OrderController> _logger;
     
-    public OrderController(IOrderService orderService)
+    public OrderController(IOrderService orderService, ILogger<OrderController> logger)
     {
         _orderService = orderService;
+        _logger = logger;
     }
     
-    [HttpPost]
-    public async Task<IActionResult> CreateOrder([FromBody] Order order)
+    [HttpPost("create/{cartId}/{shippingOptionId}")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CreateOrder(string cartId, string shippingOptionId)
     {
         try
         {
-            var orderId = await _orderService.CreateOrder(order);
-            return CreatedAtAction(nameof(GetOrderById), new { id = orderId }, order);
+            var order = await _orderService.CreateOrderFromCartAsync(cartId, shippingOptionId);
+            return CreatedAtAction(nameof(GetOrderById), new { id = order.Id }, order);
         }
         catch (Exception ex)
         {
-            return BadRequest($"An error occurred while creating the order: {ex.Message}");
+            _logger.LogError(ex, "Error creating order");
+            return BadRequest(ex.Message);
         }
     }
     
@@ -54,11 +59,20 @@ public class OrderController : ControllerBase
     /// <param name="orderId">The id of the order where the shipping option should be set</param>
     /// <param name="shippingOptionId">The id of the shipping option</param>
     /// <returns></returns>
-    [HttpPost("applyShippingOption/{orderId:int}")]
+    [HttpPut("apply-shipping-option/{orderId}/{shippingOptionId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> SelectShippingOption(int orderId, [FromBody] string shippingOptionId)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ApplyShippingOption(string orderId, string shippingOptionId)
     {
-        await _orderService.ApplyShippingOption(orderId, shippingOptionId);
-        return Ok();
+        try
+        {
+            await _orderService.ApplyShippingOption(orderId, shippingOptionId);
+            return Ok();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error applying shipping option");
+            return BadRequest(ex.Message);
+        }
     }
 }

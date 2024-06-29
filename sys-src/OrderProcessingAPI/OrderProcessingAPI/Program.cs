@@ -29,7 +29,9 @@ builder.Services.AddScoped<IOrderService>(serviceProvider =>
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
     var collectionName = builder.Configuration["DBConnection:OrderCollectionName"];
-    return new OrderService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException());
+    var shoppingCartService = serviceProvider.GetRequiredService<IShoppingCartService>();
+    var shippingService = serviceProvider.GetRequiredService<IShippingService>();
+    return new OrderService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException(), shoppingCartService, shippingService);
 });
 
 builder.Services.AddControllers();

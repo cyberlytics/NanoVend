@@ -4,7 +4,7 @@ namespace OrderProcessingAPI.Service;
 
 public interface IOrderService
 {
-    Task<string> CreateOrder(Order newOrder);
+    Task<Order> CreateOrderFromCartAsync(string cartId, string shippingOptionId);
     Task<Order> GetOrderById(string orderId);
-    public Task ApplyShippingOption(int orderId, string shippingOptionId);
+    public Task ApplyShippingOption(string orderId, string shippingOptionId);
 }
