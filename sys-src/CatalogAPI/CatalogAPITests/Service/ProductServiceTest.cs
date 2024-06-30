@@ -187,7 +187,7 @@ public class ProductServiceTest
         
         // Assert
         _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Once);
-        Assert.That(result == product, "Product is equal");
+        Assert.That(result, Is.True);
     }
     
     [Test]
@@ -212,7 +212,7 @@ public class ProductServiceTest
     }
     
     [Test]
-    public void RemoveProductFromCatalogProductDeleteUnsuccessful()
+    public async Task RemoveProductFromCatalogProductDeleteUnsuccessful()
     {
         // Arrange
         var product = new Product()
@@ -234,9 +234,11 @@ public class ProductServiceTest
             .Returns(Task.FromResult(mockDeleteResult.Object));
         
         // Act
+        var result = await _service.RemoveProductAsync(id.ToString());
+        
         // Assert
-        _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Never);
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.RemoveProductAsync(id.ToString()));
+        _mockDb.Verify(d => d.Delete(It.IsAny<FilterDefinition<Product>>()), Times.Once);
+        Assert.That(result,Is.False);
     }
     
     [Test]
@@ -331,11 +333,11 @@ public class ProductServiceTest
         
         //Assert
         _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Once);
-        Assert.That(result.Result == product, "Product is equal");
+        Assert.That(result.Result, Is.True);
     }
     
     [Test]
-    public void UpdateStock_ProductNotFound()
+    public async Task UpdateStock_ProductNotFound()
     {
         //Arrange
         var id = ObjectId.GenerateNewId();
@@ -349,8 +351,9 @@ public class ProductServiceTest
             .Returns(mockUpdateResult.Object);
 
         //Act
+        var result = await _service.UpdateStockAsync(id.ToString(), newStock);
         //Assert
-        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Never);
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.UpdateStockAsync(id.ToString(), newStock));
+        _mockDb.Verify(d => d.Update(It.IsAny<FilterDefinition<Product>>(), It.IsAny<UpdateDefinition<Product>>()), Times.Once);
+        Assert.That(result, Is.False);
     }
 }

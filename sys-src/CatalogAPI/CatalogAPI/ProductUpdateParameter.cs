@@ -20,8 +20,7 @@ public class ProductUpdateParameter
     public UpdateDefinition<Product> GetDefinition()
     {
         var update = Builders<Product>.Update.Set("lastModified", DateTime.Now);
-        var updateList = new List<UpdateDefinition<Product>>();
-        updateList.Add(update);
+        var updateList = new List<UpdateDefinition<Product>> { update };
         if (Price != null)
         {
             updateList.Add(Builders<Product>.Update.Set("price", Price));

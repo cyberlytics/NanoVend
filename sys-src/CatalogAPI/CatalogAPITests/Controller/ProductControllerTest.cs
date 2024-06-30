@@ -194,15 +194,14 @@ public class ProductControllerTest
     public async Task RemoveProduct_Success()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
-        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(true);
         
         // Act
         var result = await _productController.RemoveProduct("1");
-        var okResult = (OkObjectResult) result;
+        var okResult = (AcceptedResult) result;
         
         // Assert
-        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+        Assert.That(okResult.StatusCode, Is.EqualTo(202));
     }
     
     [Test]
@@ -235,8 +234,7 @@ public class ProductControllerTest
     public async Task UpdateStock_Success()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
-        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(true);
         _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         Guid guid = Guid.NewGuid();
         
@@ -246,7 +244,7 @@ public class ProductControllerTest
         // Assert
         Assert.That(result, Is.InstanceOf<OkObjectResult>());
         var okResult = (OkObjectResult) result;
-        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+        Assert.That(okResult.Value, Is.True);
         _mockProductService.Verify(service => 
             service.UpdateStockAsync(guid.ToString(), 2), Times.Once);
     }
@@ -255,8 +253,7 @@ public class ProductControllerTest
     public async Task UpdateStock_Unauthorized()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
-        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(true);
         _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
         Guid guid = Guid.NewGuid();
         

@@ -102,14 +102,16 @@ public class ProductController : ControllerBase
     }
     
     [HttpDelete("Remove/{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RemoveProduct(string id)
     {
         try
         {
             var result = await _productService.RemoveProductAsync(id);
-            return Ok(result);
+            if (result) return Accepted();
+            return BadRequest();
         }
         catch (InvalidOperationException e)
         {
