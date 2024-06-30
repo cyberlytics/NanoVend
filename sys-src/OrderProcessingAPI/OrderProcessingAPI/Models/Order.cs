@@ -1,5 +1,6 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using OrderProcessingAPI.Api.Catalogue.Models;
 
 namespace OrderProcessingAPI.Models;
 
@@ -10,17 +11,26 @@ public class Order
     public string? Id { get; set; }
 
     [BsonElement("items")]
-    public List<CartItem> Items { get; set; }
+    public List<OrderProduct>? Items { get; set; }
 
     [BsonElement("customerId")]
     public required string CustomerId { get; set; }
 
-    [BsonElement("shippingOptionId")]
-    public required string ShippingOptionId { get; set; }
+    [BsonElement("shippingOption")]
+    public required ShippingOption ShippingOption { get; set; }
 
     [BsonElement("orderDate")]
     public DateTime OrderDate { get; set; }
 
     [BsonElement("status")]
     public OrderStatus Status { get; set; }
+    
+    [BsonElement("totalPrice")]
+    public decimal TotalPrice { get; set; }
+}
+
+public class OrderProduct : Product
+{
+    [BsonElement("quantity")]
+    public int Quantity { get; set; }
 }
