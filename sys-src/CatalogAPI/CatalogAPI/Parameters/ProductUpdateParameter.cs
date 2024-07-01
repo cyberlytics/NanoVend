@@ -2,7 +2,9 @@ using CatalogAPI.Models;
 using MongoDB.Driver;
 
 namespace CatalogAPI;
-
+/// <summary>
+/// Used to update a product in the database
+/// </summary>
 public class ProductUpdateParameter 
 {
     public int? Price { get; init; }
@@ -19,9 +21,8 @@ public class ProductUpdateParameter
 
     public UpdateDefinition<Product> GetDefinition()
     {
-        var update = Builders<Product>.Update.Set("lastModified", DateTime.Now);
-        var updateList = new List<UpdateDefinition<Product>>();
-        updateList.Add(update);
+        var update = Builders<Product>.Update.Set("last_modified", DateTime.Now);
+        var updateList = new List<UpdateDefinition<Product>> { update };
         if (Price != null)
         {
             updateList.Add(Builders<Product>.Update.Set("price", Price));

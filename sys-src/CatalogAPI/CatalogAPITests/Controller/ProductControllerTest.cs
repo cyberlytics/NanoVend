@@ -4,7 +4,9 @@ using System.Threading.Tasks;
 using CatalogAPI;
 using CatalogAPI.Api.CRM;
 using CatalogAPI.Controllers;
+using CatalogAPI.DBLayer;
 using CatalogAPI.Models;
+using CatalogAPI.Parameters;
 using CatalogAPI.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -103,11 +105,10 @@ public class ProductControllerTest
     }
 
     [Test]
-    public async Task GetProduct_ReturnsNotFound()
+    public async Task GetProductById_ReturnsNotFound()
     {
         // Arrange
         _mockProductService.Setup(x => x.GetProductAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Product not found"));
-        //_mockDbLayer.Setup(x => x.Get(It.IsAny<string>())).ReturnsAsync(null);
         
         // Act
         var result = await _productController.GetProduct("1");
@@ -137,10 +138,10 @@ public class ProductControllerTest
         // Arrange
         var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
         var expectedProducts = new List<Product>(){expectedProduct};
-        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductParameter>())).ReturnsAsync(expectedProducts);
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductSearchParameter>())).ReturnsAsync(expectedProducts);
         
         // Act
-        var result = await _productController.Get(new ProductParameter(){Category = "Test Category",Listed = true, Manufacturer = "Test Manufacturer", MaxPrice = 100, MinPrice = 50, Name = "Test Product"});
+        var result = await _productController.Get(new ProductSearchParameter(){Category = "Test Category",Listed = true, Manufacturer = "Test Manufacturer", MaxPrice = 100, MinPrice = 50, Name = "Test Product"});
         var okResult = (OkObjectResult) result;
         
         // Assert
@@ -151,13 +152,43 @@ public class ProductControllerTest
     public async Task GetProductByFilter_Failure()
     {
         // Arrange
-        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductParameter>())).ThrowsAsync(new InvalidOperationException("No products found"));
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductSearchParameter>())).ThrowsAsync(new InvalidOperationException("No products found"));
         
         // Act
-        var result = await _productController.Get(new ProductParameter());
+        var result = await _productController.Get(new ProductSearchParameter());
         
         // Assert
         Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+    }
+    
+    [Test]
+    public async Task GetAllProducts_Success()
+    {
+        // Arrange
+        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
+        var expectedProducts = new List<Product>(){expectedProduct};
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductSearchParameter>())).ReturnsAsync(expectedProducts);
+        
+        // Act
+        var result = await _productController.GetAllProducts();
+        var okResult = (OkObjectResult) result;
+        
+        // Assert
+        Assert.That(okResult.Value, Is.EqualTo(expectedProducts));
+        _mockProductService.Verify(service => service.GetProductsAsync(It.IsAny<ProductSearchParameter>()), Times.Once);
+    }
+    
+    [Test]
+    public async Task GetAllProducts_Failure()
+    {
+        // Arrange
+        _mockProductService.Setup(x => x.GetProductsAsync(It.IsAny<ProductSearchParameter>())).ThrowsAsync(new InvalidOperationException("No products found"));
+        
+        // Act
+        var result = await _productController.GetAllProducts();
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
     }
     
     [Test]
@@ -191,31 +222,45 @@ public class ProductControllerTest
     }
 
     [Test]
+    public async Task UpdateProduct_Unauthorized()
+    {
+        // Arrange
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
+        
+        // Act
+        var result = await _productController.UpdateProduct("1", new ProductUpdateParameter(), authentication:new Guid());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
+    }
+
+    [Test]
     public async Task RemoveProduct_Success()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Manufacturer = "Test Manufacturer", Price = 100};
-        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(true);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         
         // Act
-        var result = await _productController.RemoveProduct("1");
-        var okResult = (OkObjectResult) result;
+        var result = await _productController.RemoveProduct("1", Guid.NewGuid());
+        var okResult = (AcceptedResult) result;
         
         // Assert
-        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+        Assert.That(okResult.StatusCode, Is.EqualTo(202));
     }
     
     [Test]
-    public async Task RemoveProduct_InvalidFailure()
+    public async Task RemoveProduct_Failure()
     {
         // Arrange
-        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Product not found"));
+        _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ReturnsAsync(false);
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         
         // Act
-        var result = await _productController.RemoveProduct("1");
+        var result = await _productController.RemoveProduct("1", Guid.NewGuid());
         
         // Assert
-        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        Assert.That(result, Is.InstanceOf<BadRequestResult>());
     }
     
     [Test]
@@ -223,22 +268,35 @@ public class ProductControllerTest
     {
         // Arrange
         _mockProductService.Setup(x => x.RemoveProductAsync(It.IsAny<string>())).ThrowsAsync(new KeyNotFoundException("Product not found"));
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
         
         // Act
-        var result = await _productController.RemoveProduct("1");
+        var result = await _productController.RemoveProduct("1", Guid.NewGuid());
         
         // Assert
         Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+    }
+    
+    [Test]
+    public async Task RemoveProduct_Unauthorized()
+    {
+        // Arrange
+        _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
+        
+        // Act
+        var result = await _productController.RemoveProduct("1", Guid.NewGuid());
+        
+        // Assert
+        Assert.That(result, Is.InstanceOf<UnauthorizedObjectResult>());
     }
 
     [Test]
     public async Task UpdateStock_Success()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
-        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(true);
         _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(1);
-        Guid guid = Guid.NewGuid();
+        var guid = Guid.NewGuid();
         
         // Act
         var result = await _productController.UpdateStock(guid.ToString(), 2, Guid.NewGuid());
@@ -246,7 +304,7 @@ public class ProductControllerTest
         // Assert
         Assert.That(result, Is.InstanceOf<OkObjectResult>());
         var okResult = (OkObjectResult) result;
-        Assert.That(okResult.Value, Is.EqualTo(expectedProduct));
+        Assert.That(okResult.Value, Is.True);
         _mockProductService.Verify(service => 
             service.UpdateStockAsync(guid.ToString(), 2), Times.Once);
     }
@@ -255,8 +313,7 @@ public class ProductControllerTest
     public async Task UpdateStock_Unauthorized()
     {
         // Arrange
-        var expectedProduct = new Product(){Name = "Test Product", Stock = 1};
-        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(expectedProduct);
+        _mockProductService.Setup(x => x.UpdateStockAsync(It.IsAny<string>(), It.IsAny<uint>())).ReturnsAsync(true);
         _mockCrmApiClient.Setup(x => x.GetRole(It.IsAny<string>())).ReturnsAsync(0);
         Guid guid = Guid.NewGuid();
         
