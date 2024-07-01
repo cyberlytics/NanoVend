@@ -1,0 +1,70 @@
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 
+
+\addbibresource{quellen.bib}
+
+\cstechrepAuthorListTex{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
+\cstechrepAuthorListBib{Lukas Hirsch, Johannes Küffner, Denis Tomazi}
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{NanoVend: Einfache E-Commerce-Plattform im Stile von Amazon für mittelständische Unternehmen}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+%\cstechrepTitleBib{The cs-techrep \LaTeX{} Class Example of a Software Engineering Technical Report}
+
+\cstechrepDepartment{Fakultät Elektrotechnik, Medien und Informatik}
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepSeries{Technical Reports}
+%\cstechrepSeries{Technische Berichte} % DE
+\cstechrepYear{2024}
+\cstechrepMonth{5}
+\cstechrepNumber{CL-\cstechrepYear{}-42}
+\cstechrepLang{ngerman}
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        series = {\cstechrepSeries},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+
+\usepackage{fontawesome}
+\usepackage{relsize}
+\usepackage{lipsum}
+\usepackage{tabularx} % Erweiterte Tabellenfunktionen
+\usepackage{booktabs} % Für schönere horizontale Linien
+\usepackage{svg}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\input{customcommands}
+
+\maketitle
+
+\begin{abstract}
+Der Bericht dokumentiert NanoVend, eine E-Commerce-Plattform für kleine und mittelständische Unternehmen, welche an der Ostbayerischen Technischen Hochschule Amberg-Weiden entwickelt wurde.\newline NanoVend nutzt die Microservice-Architektur und umfasst drei Services: Customer Relationship Management, Catalogue, sowie Order-Processing, diese REST-API´s sind über Amazon Web Services gehostet und kommunizieren untereinander. Technologisch ist die cloud-native Lösung in C\# mit ASP.NET Core entwickelt worden, nutzt Swagger als API Schnittstelle und verwendet MongoDB als NoSQL-Datenbank für die Datenspeicherung. Das Ziel, dieses Projektes ist eine benutzerfreundliche und skalierbare E-Commerce-Lösung bereitzustellen, die dem modernen Mittelstand gerecht wird
+\end{abstract}
+
+\input{1_einleitung}
+\input{2_architektur}
+\input{3_impl}
+\input{4_fazit}
+
+
+\begingroup
+\sloppy
+\printbibliography[notcategory=selfref]
+\endgroup 
+
+\end{document}
