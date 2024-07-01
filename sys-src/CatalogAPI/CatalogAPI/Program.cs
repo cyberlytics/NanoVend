@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddScoped<IProductService>(provider => 
+builder.Services.AddScoped<IProductService>(_ => 
     new ProductService(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build()));
 builder.Services.AddScoped<ICrmApiClient, CrmApiClient>();
 

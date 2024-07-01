@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CatalogAPI;
+using CatalogAPI.DBLayer;
 using CatalogAPI.Service;
 using NUnit.Framework;
 using CatalogAPI.Models;
+using CatalogAPI.Parameters;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
@@ -80,7 +82,7 @@ public class ProductServiceTest
             Price = 100
         };
         
-        var productParameters = new ProductParameter()
+        var productParameters = new ProductSearchParameter()
         {
             Name = "Test Product",
             Manufacturer = "Test Manufacturer",
@@ -107,7 +109,7 @@ public class ProductServiceTest
     public void GetProductByParameterFailure()
     {
         // Arrange
-        var productParameters = new ProductParameter()
+        var productParameters = new ProductSearchParameter()
         {
             Name = "Test Product",
             Manufacturer = "Test Manufacturer",

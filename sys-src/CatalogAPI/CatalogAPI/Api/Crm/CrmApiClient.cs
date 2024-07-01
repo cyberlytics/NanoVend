@@ -1,7 +1,4 @@
 using System.Text.Json;
-using CatalogAPI;
-using System.Text.Json;
-using CatalogAPI.Api.CRM;
 
 namespace CatalogAPI.Api.CRM;
 
@@ -17,12 +14,6 @@ public enum Role
     Seller,
     Administrator
 }
-
-/// <summary>
-/// Communication with the CRM API
-/// </summary>
-
-
 /// <summary>
 /// Communication with the CRM API
 /// </summary>
@@ -38,12 +29,7 @@ public class CrmApiClient : ICrmApiClient
     {
         _httpClient = new HttpClient();
     }
-    
-    public void SetHttpClient(HttpClient httpClient)
-    {
-        _httpClient = httpClient;
-    }
-    
+
     private async Task<T> GetSessionDetail<T>(string sessionId, string propertyName)
     {
         var requestUri = BaseUrl + "UserManagement/SessionDetails/" + sessionId;

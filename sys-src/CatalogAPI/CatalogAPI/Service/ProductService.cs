@@ -1,3 +1,5 @@
+using CatalogAPI.DBLayer;
+using CatalogAPI.Parameters;
 using MongoDB.Bson;
 
 namespace CatalogAPI.Service;
@@ -5,14 +7,14 @@ namespace CatalogAPI.Service;
 using MongoDB.Driver;
 using Microsoft.Extensions.Configuration;
 using Models;
-
-//TODO: Remove any references to MongoBD.Driver from this file
-
+/// <summary>
+/// Handles the business logic for products
+/// </summary>
 public interface IProductService
 {
     Task<Product> CreateProductAsync(Product product);
     Task<Product> GetProductAsync(string id);
-    Task<List<Product>> GetProductsAsync(ProductParameter productParameters);
+    Task<List<Product>> GetProductsAsync(ProductSearchParameter productParameters);
     Task<bool> RemoveProductAsync(string id);
     Task<Product> UpdateProductAsync(string id, ProductUpdateParameter product);
     Task<bool> UpdateStockAsync(string id, uint stock);
@@ -23,7 +25,7 @@ public class ProductService: IProductService
 
     public ProductService(IConfiguration config)
     {
-        _products = new DbLayer(config);
+        _products = new MongoDbLayer(config);
     }
     
     public ProductService(IDbLayer dbLayer)
@@ -52,7 +54,7 @@ public class ProductService: IProductService
     /// <param name="productParameters">Parameter object that contains the values to be filterd on</param>
     /// <returns>A list of products that match every filter</returns>
     /// <exception cref="InvalidOperationException">Thrown if MinPrice is bigger then MaxPrice</exception>
-    public async Task<List<Product>> GetProductsAsync(ProductParameter productParameters)
+    public async Task<List<Product>> GetProductsAsync(ProductSearchParameter productParameters)
     {
         var filter = Builders<Product>.Filter.Empty;
         if (productParameters.Name != null)
@@ -117,14 +119,18 @@ public class ProductService: IProductService
     public async Task<Product> CreateProductAsync(Product product)
     {
         // Check if the product already exists in the database
-        var result = await GetProductsAsync(new ProductParameter(){Name = product.Name, Manufacturer = product.Manufacturer, MinPrice = product.Price, MaxPrice = product.Price});
+        var result = await GetProductsAsync(new ProductSearchParameter(){Name = product.Name, Manufacturer = product.Manufacturer, Category = product.Category});
         if (result !=null && result.Any())
         {
             throw new InvalidOperationException("Product already exists");
         }
         // automatically set the listedSince to the current date and set listed to true
         product.ListedSince = DateTime.Now;
-        product.Listed = true;
+        if (product.Stock <= 0)
+        {
+            product.Listed = false;
+        }
+        product.LastModified = null;
         // insert the product into the database
         await _products.Create(product);
         // return the product

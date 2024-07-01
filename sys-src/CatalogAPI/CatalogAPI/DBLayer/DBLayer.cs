@@ -1,11 +1,10 @@
 using CatalogAPI.Models;
 using MongoDB.Driver;
 
-namespace CatalogAPI;
-
-//TODO: Remove reference to MongoDB.Driver in function parameters and return types
-//TODO: Revisit documentation after implementing the upper TODO
-
+namespace CatalogAPI.DBLayer;
+/// <summary>
+/// Interface to interact with the database and separate the business and database logic
+/// </summary>
 public interface IDbLayer
 {
     Task<List<Product>> Get(FilterDefinition<Product> filter);
@@ -14,7 +13,7 @@ public interface IDbLayer
     Task<UpdateResult> Update(FilterDefinition<Product> filter, UpdateDefinition<Product> update);
 }
 
-public class DbLayer: IDbLayer
+public class MongoDbLayer: IDbLayer
 {
     
     /// <summary>
@@ -22,18 +21,13 @@ public class DbLayer: IDbLayer
     /// </summary>
     private readonly IMongoCollection<Product> _products;
     
-    public DbLayer(IConfiguration config)
+    public MongoDbLayer(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
         var database = client.GetDatabase(config.GetSection("DBConnection:DatabaseName").Value);
         _products = database.GetCollection<Product>(config.GetSection("DBConnection:ProductCollectionName").Value);
     }
-    public DbLayer(IMongoClient client, string databaseName, string collectionName)
-    {
-        var database = client.GetDatabase(databaseName);
-        _products = database.GetCollection<Product>(collectionName);
-    }
-    
+
     /// <summary>
     /// Gets a list of products from the database for a given Filter
     /// </summary>
