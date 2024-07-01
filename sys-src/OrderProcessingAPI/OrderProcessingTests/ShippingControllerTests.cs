@@ -38,7 +38,7 @@ public class ShippingControllerTests
     {
         var shippingOptions = new List<ShippingOption>
         {
-            new() { Id = "1", Name = "Standard", Price = 5.00, DeliveryDays = 3}
+            new() { Id = "1", Name = "Standard", Price = new decimal(5.00), DeliveryDays = 3}
         };
         _mockShippingService.Setup(s => s.GetShippingOptions()).ReturnsAsync(shippingOptions);
 
@@ -56,7 +56,7 @@ public class ShippingControllerTests
     [Test]
     public async Task AddShippingOption_ReturnsCreatedResult_WhenUserIsAdmin()
     {
-        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = 15.00, DeliveryDays = 1};
+        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = new decimal(15.00), DeliveryDays = 1};
         var sessionId = Guid.NewGuid();
 
         _mockCrmApiClient.Setup(c => c.GetRole(sessionId.ToString())).ReturnsAsync((int)Role.Administrator);
@@ -77,7 +77,7 @@ public class ShippingControllerTests
     [Test]
     public async Task AddShippingOption_ReturnsBadRequest_WhenUserIsNotAdmin()
     {
-        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = 15.00, DeliveryDays = 1};
+        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = new decimal(15.00), DeliveryDays = 1};
         var sessionId = Guid.NewGuid();
 
         _mockCrmApiClient.Setup(c => c.GetRole(sessionId.ToString())).ReturnsAsync((int)Role.User);
@@ -92,7 +92,7 @@ public class ShippingControllerTests
     [Test]
     public async Task AddShippingOption_ReturnsInternalServerError()
     {
-        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = 15.00, DeliveryDays = 1};
+        var newOption = new ShippingOption { Id = "2", Name = "Express", Price = new decimal(15.00), DeliveryDays = 1};
         var sessionId = Guid.NewGuid();
         const string errMsg = "An unexpected error occurred while adding a shipping option";
 

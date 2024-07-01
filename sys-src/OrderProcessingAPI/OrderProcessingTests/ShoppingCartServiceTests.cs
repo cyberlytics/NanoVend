@@ -9,6 +9,7 @@ namespace OrderProcessingTests;
 public class ShoppingCartServiceTests
 {
     private Mock<IMongoCollection<ShoppingCart>> _mockCollection;
+    private Mock<IAsyncCursor<ShoppingCart>> _mockCursor;
     private ShoppingCartService _service;
 
     [SetUp]
@@ -24,13 +25,14 @@ public class ShoppingCartServiceTests
             .Returns(_mockCollection.Object);
 
         _service = new ShoppingCartService(mockClient.Object, "testDb", "ShoppingCarts");
+        _mockCursor = new Mock<IAsyncCursor<ShoppingCart>>();
     }
 
     [Test]
     public async Task AddItemToCart_AddsItemSuccessfully()
     {
         const string cartId = "507f1f77bcf86cd799439011";
-        var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1, Price = 10.00m };
+        var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1};
 
         _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
                 It.IsAny<UpdateDefinition<ShoppingCart>>(),
@@ -38,7 +40,7 @@ public class ShoppingCartServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UpdateResult.Acknowledged(1, 1, null));
         
-        await _service.AddItemToCart(cartId, newItem);
+        await _service.AddItemToCart(cartId, newItem.ProductId, newItem.Quantity);
 
         _mockCollection.Verify(x => x.UpdateOneAsync(
             It.IsAny<FilterDefinition<ShoppingCart>>(),
@@ -51,7 +53,7 @@ public class ShoppingCartServiceTests
     public Task AddItemToCart_ThrowsInvalidOperation()
     {
         const string cartId = "507f1f77bcf86cd799439011";
-        var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1, Price = 10.00m };
+        var newItem = new CartItem { ProductId = "507f1f77bcf86cd799439012", Quantity = 1};
 
         _mockCollection.Setup(x => x.UpdateOneAsync(It.IsAny<FilterDefinition<ShoppingCart>>(), 
                 It.IsAny<UpdateDefinition<ShoppingCart>>(),
@@ -59,7 +61,7 @@ public class ShoppingCartServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UpdateResult.Acknowledged(0, 0, null));
         
-        var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddItemToCart(cartId, newItem));
+        var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddItemToCart(cartId, newItem.ProductId, newItem.Quantity));
         Assert.That(ex.Message, Is.EqualTo($"No shopping cart with ID {cartId} was found."));
         return Task.CompletedTask;
     }
@@ -223,4 +225,44 @@ public class ShoppingCartServiceTests
         
         Assert.ThrowsAsync<InvalidOperationException>(() => _service.ClearCart(cartId));
     }
+    
+    [Test]
+    public async Task GetShoppingCartTotalPrice_ReturnsCorrectTotalPrice()
+    {
+        const string cartId = "1";
+        var productPrices = new Dictionary<string, decimal>
+        {
+            { "p1", 10m },
+            { "p2", 20m }
+        };
+
+        _mockCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<ShoppingCart>>(),
+            It.IsAny<FindOptions<ShoppingCart, ShoppingCart>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(_mockCursor.Object);
+        _mockCursor.Setup(c => c.Current).Returns(new List<ShoppingCart> { new ShoppingCart {UserId = "2", Id = "1", Items = new List<CartItem> { new CartItem { ProductId = "p1", Quantity = 2 }, new CartItem { ProductId = "p2", Quantity = 1 } } } });
+        _mockCursor.SetupSequence(c => c.MoveNext(It.IsAny<CancellationToken>())).Returns(true).Returns(false);
+        _mockCursor.SetupSequence(c => c.MoveNextAsync(It.IsAny<CancellationToken>())).Returns(Task.FromResult(true)).Returns(Task.FromResult(false));
+        
+        var totalPrice = await _service.GetShoppingCartTotalPrice(cartId, productPrices);
+        
+        Assert.That(totalPrice, Is.EqualTo(40m));
+    }
+    
+    [Test]
+    public void GetShoppingCartTotalPrice_ThrowsKeyNotFoundException_WhenCartNotFound()
+    {
+        // Arrange
+        const string cartId = "nonexistent";
+        var productPrices = new Dictionary<string, decimal>();
+
+        _mockCursor.Setup(c => c.Current).Returns(new List<ShoppingCart>());
+        _mockCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<ShoppingCart>>(),
+            It.IsAny<FindOptions<ShoppingCart, ShoppingCart>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(_mockCursor.Object);
+
+        // Act & Assert
+        var exception = Assert.ThrowsAsync<KeyNotFoundException>(() => _service.GetShoppingCartTotalPrice(cartId, productPrices));
+        Assert.That(exception.Message, Is.EqualTo("No shopping cart with ID nonexistent was found."));
+    }
+
 }

@@ -11,7 +11,7 @@ public class ShippingOption
     [BsonElement("name")]
     public required string Name { get; set; }
     [BsonElement("price")]
-    public required double Price { get; set; }
+    public required decimal Price { get; set; }
     [BsonElement("deliveryDays")]
     public required int DeliveryDays { get; set; }
 }

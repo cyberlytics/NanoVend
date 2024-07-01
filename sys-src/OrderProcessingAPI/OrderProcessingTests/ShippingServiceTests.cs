@@ -32,11 +32,11 @@ public class ShippingServiceTests
         var mockCursor = new Mock<IAsyncCursor<ShippingOption>>();
         var shippingOptions = new List<ShippingOption>
         {
-            new ShippingOption { Id = "1", Name = "Standard", Price = 5.00, DeliveryDays = 3},
-            new ShippingOption { Id = "2", Name = "Express", Price = 15.00, DeliveryDays = 1}
+            new ShippingOption { Id = "1", Name = "Standard", Price = new decimal(5.00), DeliveryDays = 3},
+            new ShippingOption { Id = "2", Name = "Express", Price = new decimal(15.00), DeliveryDays = 1}
         };
         
-        mockCursor.SetupSequence(_ => _.MoveNextAsync(default))
+        mockCursor.SetupSequence(c => c.MoveNextAsync(default))
             .ReturnsAsync(true)
             .ReturnsAsync(false);
         mockCursor.Setup(c => c.Current).Returns(shippingOptions);
@@ -54,8 +54,8 @@ public class ShippingServiceTests
     [Test]
     public async Task AddShippingOption_AddsOptionSuccessfully()
     {
-        var newOption = new ShippingOption { Id = "1", Name = "Standard", Price = 5.00, DeliveryDays = 3 };
-        _mockCollection.Setup(_ => _.InsertOneAsync(newOption, null, default)).Returns(Task.CompletedTask);
+        var newOption = new ShippingOption { Id = "1", Name = "Standard", Price = new decimal(5.00), DeliveryDays = 3 };
+        _mockCollection.Setup(c => c.InsertOneAsync(newOption, null, default)).Returns(Task.CompletedTask);
         
         await _service.AddShippingOption(newOption);
         _mockCollection.Verify(c => c.InsertOneAsync(It.IsAny<ShippingOption>(), null, default), Times.Once());
@@ -64,18 +64,18 @@ public class ShippingServiceTests
     [Test]
     public async Task DeleteShippingOption_DeletesOptionSuccessfully()
     {
-        _mockCollection.Setup(_ => _.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default))
+        _mockCollection.Setup(c => c.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default))
             .ReturnsAsync(new DeleteResult.Acknowledged(1));
         
         await _service.DeleteShippingOption("1");
         
-        _mockCollection.Verify(_ => _.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default), Times.Once());
+        _mockCollection.Verify(c => c.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default), Times.Once());
     }
 
     [Test]
     public void DeleteShippingOption_ThrowsException_IfOptionNotFound()
     {
-        _mockCollection.Setup(_ => _.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default))
+        _mockCollection.Setup(c => c.DeleteOneAsync(It.IsAny<FilterDefinition<ShippingOption>>(), default))
             .ReturnsAsync(new DeleteResult.Acknowledged(0));
 
         Assert.ThrowsAsync<Exception>(() => _service.DeleteShippingOption("999"));

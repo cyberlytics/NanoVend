@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using Moq;
+using OrderProcessingAPI.Api.Catalogue;
+using OrderProcessingAPI.Api.Catalogue.Models;
 using OrderProcessingAPI.Api.CRM;
 using OrderProcessingAPI.Controllers;
 using OrderProcessingAPI.Models;
@@ -15,6 +17,7 @@ public class ShoppingCartControllerTests
     private Mock<ILogger<ShoppingCartController>> _mockLogger;
     private Mock<IShoppingCartService> _mockShoppingCartService;
     private Mock<ICrmApiClient> _mockCrmApiClient;
+    private Mock<ICatalogueApiClient> _mockCatalogueApiClient;
     private ShoppingCartController _controller;
 
     [SetUp]
@@ -30,7 +33,8 @@ public class ShoppingCartControllerTests
         _mockLogger = new Mock<ILogger<ShoppingCartController>>();
         _mockShoppingCartService = new Mock<IShoppingCartService>();
         _mockCrmApiClient = new Mock<ICrmApiClient>();
-        _controller = new ShoppingCartController(_mockLogger.Object, _mockShoppingCartService.Object, _mockCrmApiClient.Object);
+        _mockCatalogueApiClient = new Mock<ICatalogueApiClient>();
+        _controller = new ShoppingCartController(_mockLogger.Object, _mockShoppingCartService.Object, _mockCrmApiClient.Object, _mockCatalogueApiClient.Object);
     }
     
     private void SetupMocks(Guid sessionId, string userId, ShoppingCart? expectedCart)
@@ -137,10 +141,10 @@ public class ShoppingCartControllerTests
         var item = new CartItem { ProductId = "001", Quantity = 1 };
         
         SetupMocks(sessionId, userId, expectedCart);
-        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
+        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item.ProductId, item.Quantity))
             .Returns(Task.CompletedTask);
 
-        var result = await _controller.AddItemToCart(sessionId, item);
+        var result = await _controller.AddItemToCart(sessionId, item.ProductId, item.Quantity);
 
         Assert.That(result, Is.InstanceOf<OkResult>());
     }
@@ -156,10 +160,10 @@ public class ShoppingCartControllerTests
         const string exceptionMessage = "An error occurred";
 
         SetupMocks(sessionId, userId, expectedCart);
-        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item))
+        _mockShoppingCartService.Setup(s => s.AddItemToCart(cartId, item.ProductId, item.Quantity))
             .ThrowsAsync(new Exception(exceptionMessage));
         
-        var result = await _controller.AddItemToCart(sessionId, item);
+        var result = await _controller.AddItemToCart(sessionId,item.ProductId, item.Quantity);
         
         Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
         var badRequestResult = result as BadRequestObjectResult;
@@ -382,5 +386,132 @@ public class ShoppingCartControllerTests
             Assert.That(objectResult?.StatusCode, Is.EqualTo(500));
             Assert.That(objectResult?.Value, Is.EqualTo(errMsg));
         });
+    }
+    
+    [Test]
+    public async Task GetShoppingCartTotalPrice_ReturnsOkResult_WithTotalPrice()
+    {
+        var sessionId = Guid.NewGuid();
+        var cart = new ShoppingCart
+        {
+            UserId = "2",
+            Id = "1",
+            Items = new List<CartItem>
+            {
+                new CartItem { ProductId = "p1", Quantity = 2 },
+                new CartItem { ProductId = "p2", Quantity = 1 }
+            }
+        };
+        var productPrices = new Dictionary<string, decimal>
+        {
+            { "p1", 10m },
+            { "p2", 20m }
+        };
+        const decimal totalPrice = 40m;
+
+        SetupMocks(sessionId, cart.UserId, cart);
+        _mockCatalogueApiClient.Setup(c => c.GetProductPrices(It.IsAny<IEnumerable<string>>())).ReturnsAsync(productPrices);
+        _mockShoppingCartService.Setup(s => s.GetShoppingCartTotalPrice(It.IsAny<string>(), It.IsAny<Dictionary<string, decimal>>())).ReturnsAsync(totalPrice);
+        
+        var result = await _controller.GetShoppingCartTotalPrice(sessionId);
+        
+        Assert.IsInstanceOf<OkObjectResult>(result);
+        var okResult = result as OkObjectResult;
+        Assert.That(okResult?.Value, Is.EqualTo(totalPrice));
+    }
+    
+    [Test]
+    public async Task GetShoppingCartTotalPrice_ReturnsNotFound_WhenCartIdIsNull()
+    {
+        var sessionId = Guid.NewGuid();
+        var cart = new ShoppingCart
+        {
+            UserId = "2",
+            Id = null,
+            Items = new List<CartItem>()
+        };
+        
+        SetupMocks(sessionId, cart.UserId, cart);
+        
+        var result = await _controller.GetShoppingCartTotalPrice(sessionId);
+        
+        Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+        var notFoundResult = result as NotFoundObjectResult;
+        Assert.That(notFoundResult?.Value, Is.EqualTo($"Cart {cart.Id} not found."));
+    }
+    
+    [Test]
+    public async Task GetShoppingCartTotalPrice_ReturnsBadRequest_WhenExceptionIsThrown()
+    {
+        var sessionId = Guid.NewGuid();
+        var cart = new ShoppingCart
+        {
+            UserId = "2",
+            Id = "1",
+            Items = new List<CartItem>()
+        };
+        
+        SetupMocks(sessionId, cart.UserId, cart);
+        _mockShoppingCartService.Setup(s => s.GetShoppingCartTotalPrice(It.IsAny<string>(), It.IsAny<Dictionary<string,decimal>>())).ThrowsAsync(new Exception("Test exception"));
+        
+        var result = await _controller.GetShoppingCartTotalPrice(sessionId);
+        
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult?.Value, Is.EqualTo("Test exception"));
+    }
+    
+    [Test]
+    public async Task GetDetailedProductsInCart_ReturnsOkResult_WithProducts()
+    {
+        var sessionId = Guid.NewGuid();
+        var cart = new ShoppingCart
+        {
+            UserId = "2",
+            Id = "1",
+            Items = new List<CartItem>
+            {
+                new CartItem { ProductId = "p1", Quantity = 2 },
+                new CartItem { ProductId = "p2", Quantity = 1 }
+            }
+        };
+        var products = new List<Product>
+        {
+            new Product { Id = "p1", Name = "Product 1" },
+            new Product { Id = "p2", Name = "Product 2" }
+        };
+
+        SetupMocks(sessionId, cart.UserId, cart);
+        _mockCatalogueApiClient.Setup(c => c.GetProductDetailsForIds(It.IsAny<IEnumerable<string>>())).ReturnsAsync(products);
+        
+        var result = await _controller.GetDetailedProductsInCart(sessionId);
+        
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var okResult = result as OkObjectResult;
+        Assert.That(okResult?.Value, Is.EqualTo(products));
+    }
+    
+    [Test]
+    public async Task GetDetailedProductsInCart_ReturnsBadRequest_WhenExceptionIsThrown()
+    {
+        var sessionId = Guid.NewGuid();
+        var cart = new ShoppingCart
+        {
+            UserId = "2",
+            Id = "1",
+            Items = new List<CartItem>
+            {
+                new CartItem { ProductId = "p1", Quantity = 2 },
+                new CartItem { ProductId = "p2", Quantity = 1 }
+            }
+        };
+        SetupMocks(sessionId, cart.UserId, cart);
+        _mockCatalogueApiClient.Setup(s => s.GetProductDetailsForIds(It.IsAny<IEnumerable<string>>())).ThrowsAsync(new Exception("Test exception"));
+        
+        var result = await _controller.GetDetailedProductsInCart(sessionId);
+        
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+        var badRequestResult = result as BadRequestObjectResult;
+        Assert.That(badRequestResult?.Value, Is.EqualTo("Test exception"));
     }
 }

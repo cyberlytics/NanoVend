@@ -1,0 +1,53 @@
+\section{Architektur und Technologien}
+\subsection{Microservice}
+NanoVend nutzt eine Microservice-Architektur, die darauf abzielt, die Anwendung in kleine und voneinander möglichst unabhängige Services bzw. APIs zu zerlegen. Jede API ist für eine spezifische Geschäftslogik zuständig und kann unabhängig von den anderen entwickelt, bereitgestellt und skaliert werden. Dies führt zu erhöhter Flexibilität und besserer Wartbarkeit, da Änderungen an einer API ohne Beeinträchtigungen der anderen durchgeführt werden können. Zudem ist durch diese Architektur eine gute Fehlerisolierung möglich, während die Einführung neuer Features ebenfalls erleichtert wird \cite{microservices} \cite{microservicesBook}. Durch unsere geplanten Features sind drei APIs entstanden, deren Umfang im Folgenden kurz beschrieben wird:
+\begin{itemize}
+    \item Customer Relationship Management: Kümmert sich um Features, die direkt mit dem Benutzerkonto in Verbindung stehen, wie z.B. das Ein-/Ausloggen, Hinzufügen von Addressen und Zahlungsmethoden, etc.
+    \item Catalog: Befasst sich mit der Produktverwaltung und ermöglicht mitunter das Hinzufügen von Produkten zum Produktkatalog, Bearbeiten der Eigenschaften bereits existierender Produkte und Bestandsverwaltung.
+    \item Orderprocessing: Bietet die Möglichkeit Warenkörbe zu verwalten, Versandoptionen festzulegen und Bestellungen aufzugeben.
+\end{itemize}
+\subsection{Cloud-native}
+Die Anwendung wurde cloud-native entwickelt, was bedeutet, dass sie speziell für den Betrieb in Cloud-Umgebungen konzipiert worden ist. Dies lässt sich unter anderem durch die Microservice-Architektur widerspiegeln. Dadurch werden die Vorteile von Cloud-Computing-Modellen, wie Flexibilität, Unabhängigkeit und Skalierbarkeit genutzt. Zudem ist eine einfache Bereitstellung und Verwaltung der Software möglich \cite{cloudnative}.
+\subsection{REST-API}
+Kommunikation zwischen den APIs wird auf Basis von REST realisiert, wobei Daten und Funktionen über HTTP bereitgestellt werden. REST (Representational State Transfer) ist ein Architekturstil, der auf einfachen, zustandslosen Kommunikationsprotokollen basiert, wodurch die Integration in verschiedene Systeme erleichtert wird. Dabei werden standardisierte HTTP-Methoden wie \texttt{GET}, \texttt{POST}, \texttt{PUT} und \texttt{DELETE} verwendet, um CRUD-Operationen (Create, Read, Update, Delete) auszuführen. Somit ist eine einfache und intuitive Bedienung gewährleistet \cite{rest}.
+\subsection{AWS}
+\subsubsection{CI/CD}
+Die APIs werden auf Amazon Web Services (AWS) gehostet, einer der führenden Cloud-Computing-Plattformen. Dabei wurde zunächst mittels AWS CodePipeline eine Pipeline aufgesetzt, um CI/CD (Continuous Integration and Continuous Deployment) in unseren Entwicklungsprozess zu implementieren. Als Erstes musste ein einfaches CodeCommit-Repository für den Quellcode angelegt werden.
+Des Weiteren musste man die AWS CLI herunterladen und installieren. Mittels des Befehls \texttt{aws configure} wurde das CLI konfiguriert um darauf folgend mithilfe des Befehls \texttt{git remote add codecommit <repo>} das CodeCommit-Repository zu hinterlegen. Somit ist es möglich, einen commit über \texttt{git push} auf das Repository der OTH-AW und über \texttt{git push codecommit} auf das CodeCommit-Repository zu pushen, wodurch die Pipeline seitens AWS angestoßen wird. Durch CodeBuild wird das Projekt auf Basis einer, zu erstellenden, \texttt{buildspec.yml} gebaut und entsprechende Artefakte erzeugt. Schlussendlich wird das Ergebnis des Build-Prozesses in der Deploy-Phase der Pipeline auf einer Elastic Beanstalk Umgebung bereitgestellt \cite{codecommit} \cite{codebuild} \cite{codepipeline} \cite{pipeline_tut}. Für jeden der drei APIs gibt es eine eigene Pipeline mit eigener Elastic Beanstalk Umgebung.
+\subsubsection{Elastic Beanstalk}
+Der Bereitstellungsprozess erfolgt auf einer Elastic Beanstalk Umgebung. AWS EB ist ein Platform-as-a-Service, das die Bereitstellung und Skalierung von Webanwendungen- und diensten ermöglicht. Elastic Beanstalk verwaltet automatisch die zugrundeliegende Infrastruktur, einschließlich der Bereitstellung von Kapazität, Lastverteilung, Skalierung und Überwachung der Anwendung. Die, von uns konfigurierten, EB-Umgebungen basieren auf einem 64-Bit Amazon Linux System und stellen eine .NET 8 Runtime zur Verfügung. Wichtig zu Beachten bei der Erstellung einer EB-Umgebung ist, dass eine Servicerolle hinterlegt ist, die die erforderlichen Rechte besitzt, damit die Funktionalität der Umgebung gewährleistet werden kann \cite{elasticbeanstalk} \cite{elasticbeanstalk_tut}.
+
+\begin{figure}
+    \centering
+    \includesvg{pipeline.svg}
+    \caption{Zusammenfassung der Pipeline}
+    \label{fig:pipeline}
+\end{figure}
+
+\subsection{Datenbank}
+\subsubsection{Datenbanktechnologie} Allen APIs liegt eine MongoDB zugrunde. Dabei handelt es sich um eine NoSQL-Datenbank, die für ihre Flexibilität und Skalierbarkeit bekannt ist. MongoDB speichert Daten in JSON-ähnlichen Dokumenten, was eine flexible Schema-Definition ermöglicht und ideal für Anwendungen ist, die sich schnell weiterentwickeln. Des Weiteren unterstützt MongoDB hohe Durchsatzraten und große Datenmengen, was sie zu eine ideal für eine cloud-native E-Commerce-Anwendung macht \cite{mongo_doc} \cite{mongo_book}.
+\subsubsection{Datanbankanbieter} Die MongoDB wird nicht selbst verwaltet sondern via MongoDB Atlas gehostet. Atlas ist eine DBaaS (Database as a Service) Anwendung, welche das automatisierte Management der Datanbank anbietet. Dabei wird auch die automatische Verteilung auf drei der größten Cloudanbieter, Google Cloud, Microsoft Azure und AWS, ermöglicht. Zudem sind diverse Möglichkeiten zur Überwachung und Konfiguration gegeben \cite{atlas_features}.
+\subsection{Programmiersprache}
+Die Hauptprogrammiersprache für die Entwicklung unserer APIs ist C\#. Mit C\# lassen sich sehr effizient Web-APIs erstellen, insbesondere durch Verwendung des ASP.NET Core Frameworks. Dabei handelt es sich um ein plattformübergreifendes, leistungsfähiges und flexibles Framework für die Entwicklung moderner, cloudbasierter Anwendungen. Es unterstützt die Erstellung von Web-APIs, die HTTP-Anfragen entgegennehmen und darauf reagieren können. Die Struktur ist im wesentlichen um zwei Klassen aufgebaut: Controller und Service \cite{csharp} \cite{asp_net}. 
+\subsubsection{Controller}
+Ein Controller ist eine Klasse, die Endpunkte definiert, die HTTP-Anfragen verarbeiten. Diese Endpunkte können verschiedene HTTP-Methoden wie \texttt{GET}, \texttt{
+POST}, \texttt{PUT} und \texttt{DELETE} unterstützen. Jeder Endpunkt kann auf eingehende Anfragen reagieren und die entsprechenden Daten zurückgeben oder Änderungen an den Daten vornehmen \cite{asp_net}. Ein Beispiel für einen Controller ist der \texttt{ShippingController}, der in unserer Anwendung verwendet wird, um Versandoptionen zu verwalten.
+\subsubsection{Service}
+Services enthalten die Geschäftslogik und werden von den Controllern aufgerufen, um komplexere Operationen durchzuführen. Dies fördert die Trennung von Anliegen (Separation of Concerns) und verbessert die Wartbarkeit und Testbarkeit des Codes \cite{asp_net}. In unserer Anwendung wird z.B. der \texttt{ShippingService} verwendet, um Datenbankoperationen durchzuführen und die Logik für das Abrufen, Hinzufügen und Löschen von Versandoptionen zu kapseln.
+\subsection{Unit Testing}
+Durch Unit Testing wird die Funktionalität einzelner Komponenten der Anwendung sichergestellt. Somit ist eine frühe Fehlererkennung und eine verbesserte Wartbarkeit gewährleistet \cite{unittest}. Es wurden für alle Controller- und Serviceklassen Unit-Tests erstellt. Die Ausführung der Unit-Tests wurden im Build-Prozess der CI/CD-Pipeline integriert und werden dadurch bei jedem neuen Deployment der Software automatisch ausgeführt \cite{codebuild} \cite{codepipeline}.
+\subsection{Berechtigungskonzept}
+Nutzer werden über eine Session-Id authentifiziert, welche beim Login-Prozess mit dem Nutzer-Konto verknüpft und gespeichert wird, andere Services können nun über einen Endpunkt relevante Informationen von einem Nutzer über seine Session-Id abfragen. Ein Teil der Endpunkte, welche die APIs nach außen anbieten, dürfen nur durch berechtigte Benutzer genutzt werden. Um dies sicher zustellen, wird im Rahmen der Benutzerverwaltung zusätzlich eine Rolle abgespeichert, die bei den relevanten Aktionen von der Produktverwaltung und der Bestellabwicklung geprüft werden. Zu diesem Zweck wurden folgende Rollen definiert:
+\begin{itemize}
+    \item User
+    \item Seller
+    \item Administrator
+\end{itemize}
+Zusätzlich wird für die Bestellabwicklung ein Service-User genutzt, um beispielsweise bei der Bestellung die Anzahl der verfügbaren Artikel automatisch zu aktualisieren.
+
+\begin{figure*}
+    \centering
+    \includesvg{architektur.svg}
+    \caption{Zusammenfassung der Softwarearchitektur}
+    \label{fig:architektur}
+\end{figure*}

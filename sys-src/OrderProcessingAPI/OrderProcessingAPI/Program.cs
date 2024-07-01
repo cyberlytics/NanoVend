@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.OpenApi.Models;
 using MongoDB.Driver;
+using OrderProcessingAPI.Api.Catalogue;
+using OrderProcessingAPI.Api.CRM;
 using OrderProcessingAPI.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Database connection
 var mongoConnectionString = builder.Configuration.GetSection("DBConnection:ConnectionString").Value;
 builder.Services.AddSingleton<IMongoClient>(new MongoClient(mongoConnectionString));
+// Configure ApiClients
+builder.Services.AddScoped<ICatalogueApiClient, CatalogueApiClient>();
+builder.Services.AddScoped<ICrmApiClient, CrmApiClient>();
 // Register shoppingCartService as a scoped service
 builder.Services.AddScoped<IShoppingCartService>(serviceProvider =>
 {
@@ -29,7 +34,10 @@ builder.Services.AddScoped<IOrderService>(serviceProvider =>
     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
     var databaseName = builder.Configuration["DBConnection:DatabaseName"];
     var collectionName = builder.Configuration["DBConnection:OrderCollectionName"];
-    return new OrderService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException());
+    var shoppingCartService = serviceProvider.GetRequiredService<IShoppingCartService>();
+    var shippingService = serviceProvider.GetRequiredService<IShippingService>();
+    var catalogueApiClient = serviceProvider.GetRequiredService<ICatalogueApiClient>();
+    return new OrderService(mongoClient, databaseName ?? throw new InvalidOperationException(), collectionName ?? throw new InvalidOperationException(), shoppingCartService, shippingService, catalogueApiClient);
 });
 
 builder.Services.AddControllers();
