@@ -306,4 +306,143 @@ public class OrderServiceTests
         var ex = Assert.ThrowsAsync<InvalidOperationException>(() => _orderService.UpdateOrderStatus(orderId, newStatus));
         Assert.That(ex.Message, Is.EqualTo($"Failed to update the status of order with ID {orderId}."));
     }
+    
+    [Test]
+    public async Task GetOrderDetails_ShouldReturnOrderDetailDto_WhenOrderExists()
+    {
+        const string orderId = "existingOrderId";
+        var order = new Order
+        {
+            Id = orderId,
+            CustomerId = "testUserId",
+            Items = new List<OrderProduct>
+            {
+                new() { Id = "product1", Name = "Product 1", Price = 10, Quantity = 2 },
+                new() { Id = "product2", Name = "Product 2", Price = 20, Quantity = 1 }
+            },
+            ShippingOption = new ShippingOption { Id = "1", Name = "test", Price = 5, DeliveryDays = 3 },
+            TotalPrice = 45
+        };
+
+        var mockCursor = new Mock<IAsyncCursor<Order>>();
+        mockCursor.SetupSequence(x => x.Current).Returns(new List<Order> { order });
+        mockCursor.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).Returns(true);
+        mockCursor.Setup(x => x.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        _mockOrderCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Order>>(), It.IsAny<FindOptions<Order, Order>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockCursor.Object);
+        
+        var orderDetail = await _orderService.GetOrderDetails(orderId);
+        
+        Assert.That(orderDetail, Is.Not.Null);
+        Assert.Multiple(() =>
+        {
+            Assert.That(orderDetail.OrderId, Is.EqualTo(order.Id));
+            Assert.That(orderDetail.UserId, Is.EqualTo(order.CustomerId));
+            Assert.That(orderDetail.TotalPrice, Is.EqualTo(order.TotalPrice));
+            Assert.That(orderDetail.ShippingCost, Is.EqualTo(order.ShippingOption.Price));
+            Assert.That(orderDetail.Items!, Has.Count.EqualTo(2));
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(orderDetail.Items?[0].Id, Is.EqualTo("product1"));
+            Assert.That(orderDetail.Items?[0].TotalPrice, Is.EqualTo(20));
+        });
+    }
+
+    [Test]
+    public void GetOrderDetails_ShouldThrowKeyNotFoundException_WhenOrderNotFound()
+    {
+        const string orderId = "nonExistingOrderId";
+
+        var mockCursor = new Mock<IAsyncCursor<Order>>();
+        mockCursor.SetupSequence(x => x.Current).Returns(new List<Order>());
+        mockCursor.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).Returns(false);
+        mockCursor.Setup(x => x.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        _mockOrderCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Order>>(), It.IsAny<FindOptions<Order, Order>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockCursor.Object);
+
+        var ex = Assert.ThrowsAsync<KeyNotFoundException>(() => _orderService.GetOrderDetails(orderId));
+        Assert.That(ex.Message, Is.EqualTo($"No order with ID {orderId} was found."));
+    }
+    
+     [Test]
+    public async Task EstimateDeliveryDate_ShouldReturnCorrectDate_WhenAllItemsAreInStock()
+    {
+        const string orderId = "existingOrderId";
+        var order = new Order
+        {
+            Id = orderId,
+            CustomerId = "testUserId",
+            Items = new List<OrderProduct>
+            {
+                new() { Id = "product1", Name = "Product 1", Price = 10, Quantity = 2, Stock = 5 },
+                new() { Id = "product2", Name = "Product 2", Price = 20, Quantity = 1, Stock = 5 }
+            },
+            ShippingOption = new ShippingOption { Price = 5, Name = "test", DeliveryDays = 3 },
+            TotalPrice = 45
+        };
+
+        var mockCursor = new Mock<IAsyncCursor<Order>>();
+        mockCursor.SetupSequence(x => x.Current).Returns(new List<Order> { order });
+        mockCursor.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).Returns(true);
+        mockCursor.Setup(x => x.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        _mockOrderCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Order>>(), It.IsAny<FindOptions<Order, Order>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockCursor.Object);
+
+        var expectedDeliveryDate = DateTime.UtcNow.AddDays(order.ShippingOption.DeliveryDays);
+        var deliveryDate = await _orderService.EstimateDeliveryDate(orderId);
+        
+        Assert.That(deliveryDate.Date, Is.EqualTo(expectedDeliveryDate.Date));
+    }
+
+    [Test]
+    public async Task EstimateDeliveryDate_ShouldReturnCorrectDate_WhenItemsAreOutOfStock()
+    {
+        const string orderId = "existingOrderId";
+        var order = new Order
+        {
+            Id = orderId,
+            CustomerId = "testUserId",
+            Items = new List<OrderProduct>
+            {
+                new() { Id = "product1", Name = "Product 1", Price = 10, Quantity = 2, Stock = 1 }, // Out of stock
+                new() { Id = "product2", Name = "Product 2", Price = 20, Quantity = 1, Stock = 5 }
+            },
+            ShippingOption = new ShippingOption { Price = 5, Name = "test", DeliveryDays = 3 },
+            TotalPrice = 45
+        };
+
+        var mockCursor = new Mock<IAsyncCursor<Order>>();
+        mockCursor.SetupSequence(x => x.Current).Returns(new List<Order> { order });
+        mockCursor.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).Returns(true);
+        mockCursor.Setup(x => x.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        _mockOrderCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Order>>(), It.IsAny<FindOptions<Order, Order>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockCursor.Object);
+
+        var expectedDeliveryDate = DateTime.UtcNow.AddDays(order.ShippingOption.DeliveryDays + 14);
+        var deliveryDate = await _orderService.EstimateDeliveryDate(orderId);
+        
+        Assert.That(deliveryDate.Date, Is.EqualTo(expectedDeliveryDate.Date));
+    }
+
+    [Test]
+    public void EstimateDeliveryDate_ShouldThrowKeyNotFoundException_WhenOrderNotFound()
+    {
+        const string orderId = "nonExistingOrderId";
+
+        var mockCursor = new Mock<IAsyncCursor<Order>>();
+        mockCursor.SetupSequence(x => x.Current).Returns(new List<Order>());
+        mockCursor.Setup(x => x.MoveNext(It.IsAny<CancellationToken>())).Returns(false);
+        mockCursor.Setup(x => x.MoveNextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        _mockOrderCollection.Setup(c => c.FindAsync(It.IsAny<FilterDefinition<Order>>(), It.IsAny<FindOptions<Order, Order>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockCursor.Object);
+        
+        var ex = Assert.ThrowsAsync<KeyNotFoundException>(() => _orderService.EstimateDeliveryDate(orderId));
+        Assert.That(ex.Message, Is.EqualTo($"No order with ID {orderId} was found."));
+    }
 }

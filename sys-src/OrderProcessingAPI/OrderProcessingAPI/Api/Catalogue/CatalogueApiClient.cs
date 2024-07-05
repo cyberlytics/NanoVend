@@ -46,7 +46,6 @@ public class CatalogueApiClient : ICatalogueApiClient
         throw new HttpRequestException($"Failed to retrieve product details. Status code: {response.StatusCode}");
     }
     
-    
     /// <summary>
     /// Sends a request to the Catalogue API to get the prices of the products with the given productIds
     /// </summary>
