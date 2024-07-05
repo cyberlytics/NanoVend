@@ -1,6 +1,6 @@
-using NV_CRM_Service.DataTransferObjects;
+using CRM_API.DataTransferObjects;
 
-namespace NV_CRM_Service.Commands;
+namespace CRM_API.Commands;
 
 
 /// <summary>
@@ -8,8 +8,14 @@ namespace NV_CRM_Service.Commands;
 /// </summary>
 public class LoginCommand
 {
+    /// <summary>
+    /// E-Mail Address of the User
+    /// </summary>
     public string EMailAddress { get; set; }
     
+    /// <summary>
+    /// 
+    /// </summary>
     public string Password { get; set; }
     
     /// <summary>
@@ -20,12 +26,5 @@ public class LoginCommand
     {
         EMailAddress = dto.EMailAddress;
         Password = dto.Password;
-    }
-    
-    /// <summary>
-    /// Default constructor
-    /// </summary>
-    public LoginCommand()
-    {
     }
 }

@@ -1,24 +1,23 @@
-using System;
 using System.Net;
-using System.Net.Http;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.Controllers;
+using CRM_API.DataTransferObjects;
+using CRM_API.Queries;
+using CRM_API.QueryHandlers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Moq.Protected;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.Controllers;
-using NV_CRM_Service.DataTransferObjects;
-using Xunit;
+
+namespace CRM_API_Test.Controllers;
 
 public class AddressManagementControllerTests
 {
     private readonly Mock<HttpMessageHandler> _httpMessageHandlerMock;
-    private readonly HttpClient _httpClient;
     private readonly Mock<ICreateAddressCommandHandler> _createAddressCommandHandlerMock;
+    private readonly Mock<IGetAddressQueryHandler> _getAddressQueryHandlerMock;
     private readonly AddressManagementController _controller;
 
     public AddressManagementControllerTests()
@@ -36,9 +35,10 @@ public class AddressManagementControllerTests
                 Content = new StringContent(JsonSerializer.Serialize(new LoginSession { UserId = Guid.NewGuid() }))
             });
 
-        _httpClient = new HttpClient(_httpMessageHandlerMock.Object);
+        var httpClient = new HttpClient(_httpMessageHandlerMock.Object);
+        _getAddressQueryHandlerMock = new Mock<IGetAddressQueryHandler>();
         _createAddressCommandHandlerMock = new Mock<ICreateAddressCommandHandler>();
-        _controller = new AddressManagementController(_httpClient, _createAddressCommandHandlerMock.Object);
+        _controller = new AddressManagementController(httpClient, _createAddressCommandHandlerMock.Object, _getAddressQueryHandlerMock.Object);
     }
 
     [Fact]
@@ -46,26 +46,10 @@ public class AddressManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDto();
-        var commandResult = new GetAddressDto()
-        {
-            BillingAddress = new GetBillingAddressDto()
-            {
-                City = "Test City",
-                Country = "Test Country",
-                Street = "Test Street",
-                ZipCode = 12345,
-                HouseNumber = "123"
-            },
-            ShippingAddress = new GetShippingAddressDto()
-            {
-                City = "Test City",
-                Country = "Test Country",
-                Street = "Test Street",
-                ZipCode = 12345,
-                HouseNumber = "123"
-            }
-        };
+        var dto = new CreateAddressDto(new CreateShippingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"), true, new CreateBillingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"));
+        var commandResult =
+            new GetAddressDto(new GetShippingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"),
+                new GetBillingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"));
 
         _createAddressCommandHandlerMock
             .Setup(handler => handler.Handle(It.IsAny<CreateAddressCommand>()))
@@ -96,7 +80,7 @@ public class AddressManagementControllerTests
             });
 
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDto();
+        var dto = new CreateAddressDto(new CreateShippingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"), true, new CreateBillingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"));
 
         // Act
         var result = await _controller.CreateAddress(sessionId, dto);
@@ -112,7 +96,7 @@ public class AddressManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateAddressDto();
+        var dto = new CreateAddressDto(new CreateShippingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"), true, new CreateBillingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"));
 
         _createAddressCommandHandlerMock
             .Setup(handler => handler.Handle(It.IsAny<CreateAddressCommand>()))
@@ -124,5 +108,28 @@ public class AddressManagementControllerTests
         // Assert
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal("Invalid data", badRequestResult.Value);
+    }
+    
+    [Fact]
+    public async Task GetAddress_ReturnsOkResult_WithValidAddresses()
+    {
+        // Arrange
+        var sessionId = Guid.NewGuid();
+        var queryResult = new List<GetAddressDto>
+        {
+            new GetAddressDto(new GetShippingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"),
+                new GetBillingAddressDto("Test Street", "123", 12345, "Test City", "Test Country"))
+        };
+        
+        _getAddressQueryHandlerMock
+            .Setup(handler => handler.handle(It.IsAny<GetAddressQuery>()))
+            .ReturnsAsync(queryResult);
+
+        // Act
+        var result = await _controller.GetAddress(sessionId);
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(queryResult, okResult.Value);
     }
 }

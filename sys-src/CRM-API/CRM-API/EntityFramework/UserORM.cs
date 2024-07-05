@@ -1,14 +1,21 @@
-using NV_CRM_Service.Aggregates;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.Commands;
 using MongoDB.Driver;
-using NV_CRM_Service.Commands;
 
 namespace CRM_API.EntityFramework;
 
+/// <summary>
+/// User ORM
+/// </summary>
 public class UserOrm
 {
     private readonly IMongoCollection<User> _users;
     private readonly IMongoCollection<LoginSession> _sessions;
 
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="config"></param>
     public UserOrm(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
@@ -17,28 +24,37 @@ public class UserOrm
         _sessions = database.GetCollection<LoginSession>(config.GetSection("DBConnection:SessionCollectionName").Value);
     }
     
-    public virtual List<User> GetByEmail(string eMail)
+    /// <summary>
+    /// Get User by E-Mail
+    /// </summary>
+    /// <param name="eMail"></param>
+    /// <returns></returns>
+    public virtual async Task<List<User>> GetByEmail(string eMail)
     {
-        return _users.Find(user => user.EMailAddress == eMail).ToList();
+        return await _users.Find(user => user.EMailAddress == eMail).ToListAsync();
     }
     
     
-    public virtual User CreateUserOrm(CreateUserCommand command)
+    /// <summary>
+    /// Create User
+    /// </summary>
+    /// <param name="command"></param>
+    /// <returns></returns>
+    public virtual async Task<User> CreateUserOrm(CreateUserCommand command)
     {
-        var user = new User()
-        {
-            Id = command.Id,
-            FirstName = command.Dto.FirstName,
-            LastName = command.Dto.LastName,
-            EMailAddress = command.Dto.EMailAddress,
-            Password = command.Dto.Password,
-            PhoneNumber = command.Dto.PhoneNumber
-        };
-        _users.InsertOne(user);
+        var user = new User(command.Id,command.Dto.FirstName, command.Dto.LastName, command.Dto.EMailAddress, command.Dto.Password, command.Dto.PhoneNumber);
+        await _users.InsertOneAsync(user);
         return user;
     }
 
-    public virtual LoginSession CreateSession(Guid userId, Guid sessionId, User.Role role)
+    /// <summary>
+    /// Create Session
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="sessionId"></param>
+    /// <param name="role"></param>
+    /// <returns></returns>
+    public virtual async Task<LoginSession> CreateSession(Guid userId, Guid sessionId, User.Role role)
     {
         var session = new LoginSession()
         {
@@ -46,16 +62,26 @@ public class UserOrm
             Id = sessionId,
             Role = role
         };
-        _sessions.InsertOne(session);
+        await _sessions.InsertOneAsync(session);
         return session;
     }
     
-    public virtual LoginSession CreateSession(LoginSession session)
+    /// <summary>
+    /// Create Session
+    /// </summary>
+    /// <param name="session"></param>
+    /// <returns></returns>
+    public virtual async Task<LoginSession> CreateSession(LoginSession session)
     {
-        _sessions.InsertOne(session);
+        await _sessions.InsertOneAsync(session);
         return session;
     }
     
+    /// <summary>
+    /// Get Session by Id
+    /// </summary>
+    /// <param name="sessionId"></param>
+    /// <returns></returns>
     public virtual async Task<LoginSession> GetSessionById(Guid sessionId)
     {
         return await _sessions.Find(session => session.Id == sessionId).FirstOrDefaultAsync();

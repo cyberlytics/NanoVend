@@ -1,14 +1,12 @@
-using System;
-using System.Threading.Tasks;
-using CRM_API.Aggregates.AddressAggregates;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.DataTransferObjects;
 using CRM_API.EntityFramework;
 using Microsoft.Extensions.Configuration;
 using Moq;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.DataTransferObjects;
-using Xunit;
+
+namespace CRM_API_Test.CommandHandlers;
 
 public class CreateAddressCommandHandlerTests
 {
@@ -25,56 +23,26 @@ public class CreateAddressCommandHandlerTests
     public async Task Handle_ReturnsGetAddressDTO_WhenSuccessful()
     {
         // Arrange
-        var command = new CreateAddressCommand(new CreateAddressDto()
-        {
-            ShippingAddress = new CreateShippingAddressDto()
-            {
-                City = "Test City",
-                Country = "Test Country",
-                HouseNumber = "Test House Number",
-                Street = "Test Street",
-                ZipCode = 12345
-            },
-            SameAsShipping = true
-        }, new LoginSession { UserId = Guid.NewGuid() });
-        var userId = Guid.NewGuid();
-        var expectedAddressDTO = new GetAddressDto()
-        {
-            ShippingAddress = new GetShippingAddressDto()
-            {
-                City = "Test City",
-                Country = "Test Country",
-                HouseNumber = "Test House Number",
-                Street = "Test Street",
-                ZipCode = 12345
-            },
-            BillingAddress = new GetBillingAddressDto()
-            {
-                City = "Test City",
-                Country = "Test Country",
-                HouseNumber = "Test House Number",
-                Street = "Test Street",
-                ZipCode = 12345
-            }
-        };
+        var dto = new CreateAddressDto(new CreateShippingAddressDto("Test Street", "Test House Number", 12345, "Test City", "Test Country"), true, new CreateBillingAddressDto("Test Street", "Test House Number", 12345, "Test City", "Test Country"));
+        var command = new CreateAddressCommand(dto, new LoginSession());
+        var expectedAddressDto = new GetAddressDto(new GetShippingAddressDto("Test Street", "Test House Number", 12345, "Test City", "Test Country"), new GetBillingAddressDto("Test Street", "Test House Number", 12345, "Test City", "Test Country"));
 
         _addressServiceMock
             .Setup(service => service.CreateAddress(command))
-            .ReturnsAsync(expectedAddressDTO);
+            .ReturnsAsync(expectedAddressDto);
 
         // Act
         var result = await _handler.Handle(command);
 
         // Assert
-        Assert.Equal(expectedAddressDTO, result);
+        Assert.Equal(expectedAddressDto, result);
     }
 
     [Fact]
     public async Task Handle_ThrowsException_WhenAddressServiceFails()
     {
         // Arrange
-        var command = new CreateAddressCommand(new CreateAddressDto(), new LoginSession { UserId = Guid.NewGuid() });
-        var userId = Guid.NewGuid();
+        var command = new CreateAddressCommand(new CreateAddressDto(new CreateShippingAddressDto("Test Street", "Test House Number", 12345, "Test City", "Test Country"), true, null), new LoginSession { UserId = Guid.NewGuid() });
 
         _addressServiceMock
             .Setup(service => service.CreateAddress(command))

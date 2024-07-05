@@ -5,10 +5,6 @@ namespace CRM_API.QueryHandlers;
 /// </summary>
 public class GetSessionIdQueyHandler
 {
-    public GetSessionIdQueyHandler()
-    {
-        
-    }
     /// <summary>
     /// Creates a new Session Id
     /// </summary>

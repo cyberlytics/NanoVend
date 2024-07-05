@@ -1,32 +1,28 @@
-using System;
 using System.Net;
-using System.Net.Http;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.Controllers;
+using CRM_API.DataTransferObjects;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Moq.Protected;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.Controllers;
-using NV_CRM_Service.DataTransferObjects;
-using Xunit;
+
+namespace CRM_API_Test.Controllers;
 
 public class PaymentManagementControllerTests
 {
     private readonly Mock<HttpMessageHandler> _httpMessageHandlerMock;
-    private readonly HttpClient _httpClient;
     private readonly Mock<ICreateCreditCardCommandHandler> _createCreditCardCommandHandlerMock;
     private readonly PaymentManagementController _controller;
 
     public PaymentManagementControllerTests()
     {
         _httpMessageHandlerMock = new Mock<HttpMessageHandler>();
-        _httpClient = new HttpClient(_httpMessageHandlerMock.Object);
+        var httpClient = new HttpClient(_httpMessageHandlerMock.Object);
         _createCreditCardCommandHandlerMock = new Mock<ICreateCreditCardCommandHandler>();
-        _controller = new PaymentManagementController(_httpClient, _createCreditCardCommandHandlerMock.Object);
+        _controller = new PaymentManagementController(httpClient, _createCreditCardCommandHandlerMock.Object);
     }
 
     [Fact]
@@ -34,7 +30,7 @@ public class PaymentManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateCreditCardDto();
+        var dto = new CreateCreditCardDto("Visa", "1234567812345678", "John Doe", DateTime.Now.Month + 1, DateTime.Now.Year, "123");
         var loginSession = new LoginSession()
         {
             Id = sessionId,
@@ -70,7 +66,7 @@ public class PaymentManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateCreditCardDto();
+        var dto = new CreateCreditCardDto("Visa", "1234567812345678", "John Doe", DateTime.Now.Month + 1, DateTime.Now.Year, "123");
 
         _httpMessageHandlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>(
@@ -98,13 +94,8 @@ public class PaymentManagementControllerTests
     {
         // Arrange
         var sessionId = Guid.NewGuid();
-        var dto = new CreateCreditCardDto();
-        var loginSession = new LoginSession()
-        {
-            Id = sessionId,
-            UserId = Guid.NewGuid(),
-            Role = User.Role.User
-        };;
+        var dto = new CreateCreditCardDto("Visa", "1234567812345678", "John Doe", DateTime.Now.Month + 1, DateTime.Now.Year, "123");
+        var loginSession = new LoginSession();
 
         _httpMessageHandlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>(

@@ -1,9 +1,12 @@
 using System.ComponentModel.DataAnnotations;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.DataTransferObjects;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.DataTransferObjects;
 
-namespace NV_CRM_Service.Commands;
+namespace CRM_API.Commands;
 
+/// <summary>
+/// Create Credit Card Command
+/// </summary>
 public class CreateCreditCardCommand
 {
     /// <summary>
@@ -30,12 +33,5 @@ public class CreateCreditCardCommand
         Id = Guid.NewGuid();
         UserId = session.UserId;
         Dto = dto;
-    }
-    
-    /// <summary>
-    /// Default constructor
-    /// </summary>
-    public CreateCreditCardCommand()
-    {
     }
 }

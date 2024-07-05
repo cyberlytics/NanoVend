@@ -1,13 +1,13 @@
-using System;
-using System.Threading.Tasks;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.DataTransferObjects;
 using CRM_API.EntityFramework;
+using CRM_API.Services;
 using Microsoft.Extensions.Configuration;
 using Moq;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.Services;
-using Xunit;
+
+namespace CRM_API_Test.CommandHandlers;
 
 public class LoginCommandHandlerTests
 {
@@ -26,18 +26,9 @@ public class LoginCommandHandlerTests
     public async Task Handle_ValidCredentials_ReturnsSession()
     {
         // Arrange
-        var command = new LoginCommand
-        {
-            EMailAddress = "test@example.com",
-            Password = "password123"
-        };
+        var command = new LoginCommand(new GetLoginDto("test@example.com", "password123"));
         var sessionId = Guid.NewGuid();
-        var user = new User()
-        {
-            Id = Guid.NewGuid(),
-            EMailAddress = command.EMailAddress,
-            Password = command.Password
-        };
+        var user = new User(Guid.NewGuid(), "John", "Doe", "test@example.com", "password123", "1234567890");
         var loginSession = new LoginSession
         {
             UserId = user.Id,
@@ -46,7 +37,7 @@ public class LoginCommandHandlerTests
         };
         var users = new List<User> { user };
 
-        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).Returns(users);
+        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).ReturnsAsync(users);
         _loginServiceMock.Setup(ls => ls.Login(users, command.Password, sessionId)).Returns(loginSession);
 
         // Act
@@ -64,14 +55,11 @@ public class LoginCommandHandlerTests
     public async Task Handle_InvalidCredentials_ThrowsException()
     {
         // Arrange
-        var command = new LoginCommand
-        {
-            EMailAddress = "test@example.com",
-            Password = "wrongpassword"
-        };
+        var command = new LoginCommand(new GetLoginDto("test@example.com", "wrongpassword"));
         var sessionId = Guid.NewGuid();
+        var users = new List<User>();
 
-        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).Returns<List<User>>(null); // Simulate user not found
+        _userOrmMock.Setup(u => u.GetByEmail(command.EMailAddress)).ReturnsAsync(users); // Simulate user not found
         _loginServiceMock.Setup(ls => ls.Login(It.IsAny<List<User>>(), It.IsAny<string>(), It.IsAny<Guid>())).Throws(new Exception("Login failed"));
 
         // Act & Assert

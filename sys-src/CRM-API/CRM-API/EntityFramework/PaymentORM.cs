@@ -4,10 +4,17 @@ using MongoDB.Driver;
 
 namespace CRM_API.EntityFramework;
 
+/// <summary>
+/// Payment ORM
+/// </summary>
 public class PaymentOrm
 {
     private readonly IMongoCollection<CreditCard> _creditCards;
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="config"></param>
     public PaymentOrm(IConfiguration config)
     {
         var client = new MongoClient(config.GetSection("DBConnection:ConnectionString").Value);
@@ -15,6 +22,11 @@ public class PaymentOrm
         _creditCards = database.GetCollection<CreditCard>(config.GetSection("DBConnection:CreditCardCollectionName").Value);
     }
     
+    /// <summary>
+    /// Add Credit Card
+    /// </summary>
+    /// <param name="creditCard"></param>
+    /// <returns></returns>
     public virtual async Task<Guid> Add(CreditCard creditCard)
     {
         await _creditCards.InsertOneAsync(creditCard);

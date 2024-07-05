@@ -1,13 +1,16 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.DataTransferObjects;
 using Microsoft.AspNetCore.Mvc;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.DataTransferObjects;
 
-namespace NV_CRM_Service.Controllers;
+namespace CRM_API.Controllers;
 
+/// <summary>
+/// Payment Management Controller
+/// </summary>
 [ApiController]
 [Route("[controller]")]
 public class PaymentManagementController:ControllerBase
@@ -15,6 +18,11 @@ public class PaymentManagementController:ControllerBase
     private readonly HttpClient _httpClient;
     private readonly ICreateCreditCardCommandHandler _createCreditCardCommandHandler;
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="httpClient"></param>
+    /// <param name="createCreditCardCommandHandler"></param>
     public PaymentManagementController(HttpClient httpClient, ICreateCreditCardCommandHandler createCreditCardCommandHandler)
     {
         _httpClient = httpClient;
@@ -37,7 +45,7 @@ public class PaymentManagementController:ControllerBase
     {
         var requestUri = "http://nanovend-crm.eu-central-1.elasticbeanstalk.com/UserManagement/SessionDetails/" + sessionId;
         var response = await _httpClient.GetAsync(requestUri);
-        var loginSession = new LoginSession();
+        LoginSession? loginSession;
 
         if (response.IsSuccessStatusCode)
         {
@@ -49,6 +57,10 @@ public class PaymentManagementController:ControllerBase
             loginSession = JsonSerializer.Deserialize<LoginSession>(
                 json: await response.Content.ReadAsStringAsync(),
                 options: options);
+            if (loginSession == null)
+            {
+                return BadRequest("LoginSession is null");
+            }
         }
         else
         {

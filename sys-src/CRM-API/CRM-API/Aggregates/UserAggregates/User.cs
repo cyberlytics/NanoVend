@@ -1,14 +1,28 @@
-using System.Runtime.InteropServices.JavaScript;
 using System.Text.RegularExpressions;
 
-namespace NV_CRM_Service.Aggregates;
+namespace CRM_API.Aggregates.UserAggregates;
 
+/// <summary>
+/// User Aggregate
+/// </summary>
 public class User
 {
+    /// <summary>
+    /// Role of the User
+    /// </summary>
     public enum Role
     {
+        /// <summary>
+        /// User Role
+        /// </summary>
         User,
+        /// <summary>
+        /// Seller Role
+        /// </summary>
         Seller,
+        /// <summary>
+        /// Administrator Role
+        /// </summary>
         Administrator
     }
         
@@ -23,6 +37,9 @@ public class User
     private DateTime _createdAt;
     private DateTime _modifiedAt;
 
+    /// <summary>
+    /// User Id
+    /// </summary>
     public Guid Id
     {
         get
@@ -35,6 +52,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// First Name of the User
+    /// </summary>
     public string FirstName
     {
         get
@@ -47,6 +67,9 @@ public class User
         }
     }
     
+    /// <summary>
+    /// Last Name of the User
+    /// </summary>
     public string LastName
     {
         get
@@ -59,6 +82,10 @@ public class User
         }
     }
 
+    /// <summary>
+    /// E-Mail Address of the User
+    /// </summary>
+    /// <exception cref="ArgumentException"></exception>
     public string EMailAddress
     {
         get
@@ -78,6 +105,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Password of the User
+    /// </summary>
     public string Password
     {
         get
@@ -90,6 +120,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Phone Number of the User
+    /// </summary>
     public string PhoneNumber
     {
         get
@@ -102,6 +135,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Role of the User
+    /// </summary>
     public Role UserRole
     {
         get
@@ -114,6 +150,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Created At
+    /// </summary>
     public DateTime CreatedAt
     {
         get
@@ -129,6 +168,9 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Modified At
+    /// </summary>
     public DateTime ModifiedAt
     {
         get
@@ -142,8 +184,23 @@ public class User
         }
     }
 
-    public User()
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="firstName"></param>
+    /// <param name="lastName"></param>
+    /// <param name="eMailAddress"></param>
+    /// <param name="password"></param>
+    /// <param name="phoneNumber"></param>
+    public User(Guid id, string firstName, string lastName, string eMailAddress, string password, string phoneNumber)
     {
+        Id = id;
+        _firstName = firstName;
+        _lastName = lastName;
+        _eMailAddress = eMailAddress;
+        _password = password;
+        _phoneNumber = phoneNumber;
         CreatedAt = DateTime.Now;
         UserRole = Role.User;
     }

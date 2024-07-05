@@ -1,23 +1,44 @@
 using CRM_API.Aggregates.PaymentAggregates;
+using CRM_API.Commands;
 using CRM_API.EntityFramework;
-using NV_CRM_Service.Commands;
 
-namespace NV_CRM_Service.CommandHandlers;
+namespace CRM_API.CommandHandlers;
 
+/// <summary>
+/// Create Credit Card Command Handler
+/// </summary>
 public interface ICreateCreditCardCommandHandler
 {
+    /// <summary>
+    /// Handler methode
+    /// </summary>
+    /// <param name="command"></param>
+    /// <returns></returns>
     public Task<Guid> Handle(CreateCreditCardCommand command);
 }
 
+/// <summary>
+/// Create Credit Card Command Handler
+/// </summary>
 public class CreateCreditCardCommandHandler: ICreateCreditCardCommandHandler
 {
     private readonly PaymentOrm _creditCardService;
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="creditCardService"></param>
     public CreateCreditCardCommandHandler(PaymentOrm creditCardService)
     {
         _creditCardService = creditCardService;
     }
     
+    /// <summary>
+    /// Handler methode
+    /// </summary>
+    /// <param name="command"></param>
+    /// <returns></returns>
+    /// <exception cref="Exception"></exception>
     public async Task<Guid> Handle(CreateCreditCardCommand command)
     {
         if (command.Dto.ExpiryYear < DateTime.Now.Year)
@@ -36,15 +57,15 @@ public class CreateCreditCardCommandHandler: ICreateCreditCardCommandHandler
         {
             throw new Exception("Invalid CVV");
         }
-        var creditCard = new CreditCard
+        var creditCard = new CreditCard(command.Id,
+            command.UserId,
+            command.Dto.CardType,
+            command.Dto.CardNumber,
+            command.Dto.CardHolder,
+            command.Dto.ExpiryMonth + "/" + command.Dto.ExpiryYear,
+            command.Dto.Cvc)
         {
-            Id = command.Id,
-            UserId = command.UserId,
-            CardType = command.Dto.CardType,
-            CardNumber = command.Dto.CardNumber,
-            CardHolderName = command.Dto.CardHolder,
-            ExpirationDate = command.Dto.ExpiryMonth + "/" + command.Dto.ExpiryYear,
-            Cvc = command.Dto.Cvc,
+            
         };
         
         var ret = await _creditCardService.Add(creditCard);

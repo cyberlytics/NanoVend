@@ -1,4 +1,4 @@
-namespace NV_CRM_Service.Aggregates;
+namespace CRM_API.Aggregates.UserAggregates;
 
 /// <summary>
 /// Implements the Session for an User
@@ -7,8 +7,10 @@ public class LoginSession
 {
     private Guid _userId;
     private User.Role _role;
-    private Guid _id;
 
+    /// <summary>
+    /// User Id
+    /// </summary>
     public Guid UserId
     {
         get
@@ -24,18 +26,14 @@ public class LoginSession
         }
     }
 
-    public Guid Id
-    {
-        get
-        {
-            return _id;
-        }
-        init
-        {
-            _id = value;
-        }
-    }
+    /// <summary>
+    /// Session Id
+    /// </summary>
+    public Guid Id { get; init; }
 
+    /// <summary>
+    /// Role of the User
+    /// </summary>
     public User.Role Role
     {
         get
@@ -44,16 +42,23 @@ public class LoginSession
         }
         init
         {
-            if (_role == null)
-            {
-                _role = value;
-            }
+            _role = value;
         }
     }
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
     public LoginSession()
     {
     }
+
+    /// <summary>
+    /// Constructor for the LoginSession
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="role"></param>
+    /// <param name="sessionId"></param>
     public LoginSession(Guid userId,User.Role role,Guid sessionId)
     {
         UserId = userId;

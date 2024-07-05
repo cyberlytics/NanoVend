@@ -1,9 +1,9 @@
 using System.Reflection;
+using CRM_API.CommandHandlers;
 using CRM_API.EntityFramework;
 using CRM_API.QueryHandlers;
 using Microsoft.OpenApi.Models;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Services;
+using CRM_API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +31,9 @@ builder.Services.AddTransient<ILoginCommandHandler, LoginCommandHandler>();
 builder.Services.AddTransient<ICreateAddressCommandHandler, CreateAddressCommandHandler>();
 builder.Services.AddTransient<IGetSessionDetailsQueryHandler, GetSessionDetailsQueryHandler>();
 builder.Services.AddTransient<ICreateCreditCardCommandHandler, CreateCreditCardCommandHandler>();
+builder.Services.AddTransient<IGetAddressQueryHandler, GetAddressQueryHandler>();
+builder.Services.AddTransient<LoginService>();
+
 
 // Other service registrations
 builder.Services.AddControllers();

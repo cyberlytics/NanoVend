@@ -1,15 +1,16 @@
 using System.ComponentModel.DataAnnotations;
-using System.Runtime.CompilerServices;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.DataTransferObjects;
 using CRM_API.Queries;
 using CRM_API.QueryHandlers;
 using Microsoft.AspNetCore.Mvc;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.DataTransferObjects;
-using NV_CRM_Service.Services;
 
-namespace NV_CRM_Service.Controllers;
+namespace CRM_API.Controllers;
 
+/// <summary>
+/// User Management Controller
+/// </summary>
 [ApiController]
 [Route("[controller]")]
 public class UserManagementController: ControllerBase
@@ -18,6 +19,12 @@ public class UserManagementController: ControllerBase
     private readonly ILoginCommandHandler _loginCommandHandler;
     private readonly IGetSessionDetailsQueryHandler _getSessionDetailsQueryHandler;
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="createUserCommandHandler"></param>
+    /// <param name="loginCommandHandler"></param>
+    /// <param name="getSessionDetailsQueryHandler"></param>
     public UserManagementController(ICreateUserCommandHandler createUserCommandHandler, ILoginCommandHandler loginCommandHandler, IGetSessionDetailsQueryHandler getSessionDetailsQueryHandler)
     {
         _createUserCommandHandler = createUserCommandHandler;
@@ -31,16 +38,17 @@ public class UserManagementController: ControllerBase
     /// <param name="cancellationToken"></param>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDto))]
-    public async Task<IActionResult> GetSessionId(CancellationToken cancellationToken = default)
+    public Task<IActionResult> GetSessionId(CancellationToken cancellationToken = default)
     {
         var handler = new GetSessionIdQueyHandler();
         var ret = handler.Handle();
-        return Ok(ret);
+        return Task.FromResult<IActionResult>(Ok(ret));
     }
-    
+
     /// <summary>
     /// Get Session Details
     /// </summary>
+    /// <param name="sessionId">Session Id</param>
     /// <param name="cancellationToken"></param>
     [HttpGet("SessionDetails/{sessionId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(GetUserDto))]
@@ -52,10 +60,11 @@ public class UserManagementController: ControllerBase
         var ret = await _getSessionDetailsQueryHandler.Handle(query);
         return Ok(ret);
     }
-    
+
     /// <summary>
     /// Create a User
     /// </summary>
+    /// <param name="sessionId">Session Id</param>
     /// <param name="dto">Create User DTO</param>
     /// <param name="cancellationToken"></param>
     [HttpPost("Users/{sessionId}")]
@@ -77,10 +86,11 @@ public class UserManagementController: ControllerBase
             return BadRequest(e.Message);
         }
     }
-    
+
     /// <summary>
     /// Login a User Account
     /// </summary>
+    /// <param name="sessionId">Session Id</param>
     /// <param name="dto">LoginDTO</param>
     /// <param name="cancellationToken"></param>
     [HttpPost("Login/{sessionId}")]
