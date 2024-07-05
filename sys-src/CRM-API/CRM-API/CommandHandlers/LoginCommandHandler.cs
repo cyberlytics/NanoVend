@@ -1,32 +1,56 @@
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.Commands;
 using CRM_API.EntityFramework;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.Services;
+using CRM_API.Services;
 
-namespace NV_CRM_Service.CommandHandlers;
+namespace CRM_API.CommandHandlers;
 
+/// <summary>
+/// Login Command Handler
+/// </summary>
 public interface ILoginCommandHandler
 {
-    Task<LoginSession> handle(LoginCommand command, Guid sessionId);
+    /// <summary>
+    /// Handler methode
+    /// </summary>
+    /// <param name="command"></param>
+    /// <param name="sessionId"></param>
+    /// <returns></returns>
+    Task<LoginSession> Handle(LoginCommand command, Guid sessionId);
 }
 
+/// <summary>
+/// Login Command Handler
+/// </summary>
 public class LoginCommandHandler: ILoginCommandHandler
 {
-    private readonly UserORM _userORM;
+    private readonly UserOrm _userOrm;
     private readonly LoginService _loginService;
-    public LoginCommandHandler()
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="userService"></param>
+    /// <param name="loginService"></param>
+    public LoginCommandHandler(UserOrm userService, LoginService loginService)
     {
-        _userORM = new UserORM(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build());
-        _loginService = new LoginService();
+        _userOrm = userService;
+        _loginService = loginService;
     }
 
-    public async Task<LoginSession> handle(LoginCommand command, Guid sessionId)
+    /// <summary>
+    /// Handler methode
+    /// </summary>
+    /// <param name="command"></param>
+    /// <param name="sessionId"></param>
+    /// <returns></returns>
+    /// <exception cref="Exception"></exception>
+    public async Task<LoginSession> Handle(LoginCommand command, Guid sessionId)
     {
-        var users = _userORM.GetByEmail(command.EMailAddress);
+        var users = await _userOrm.GetByEmail(command.EMailAddress);
         try
         {
-            var session = _loginService.login(users, command.Password, sessionId);
-            _userORM.CreateSession(session);
+            var session = _loginService.Login(users, command.Password, sessionId);
+            await _userOrm.CreateSession(session);
             return session;
         }
         catch(Exception e)

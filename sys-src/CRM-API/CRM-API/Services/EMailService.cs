@@ -1,10 +1,19 @@
 using System.Net;
 using System.Net.Mail;
 
-namespace NV_CRM_Service.Services;
+namespace CRM_API.Services;
 
+/// <summary>
+/// Email Service
+/// </summary>
 public class EMailService
 {
+    /// <summary>
+    /// Send an email
+    /// </summary>
+    /// <param name="to"></param>
+    /// <param name="subject"></param>
+    /// <param name="body"></param>
     public virtual void SendEmail(string to, string subject, string body)
     {
         string from = "bcn.nanovend@gmail.com";

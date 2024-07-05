@@ -1,19 +1,37 @@
-using NV_CRM_Service.DataTransferObjects;
+using CRM_API.DataTransferObjects;
 
-namespace NV_CRM_Service.Commands;
+namespace CRM_API.Commands;
 
+/// <summary>
+/// Create User Command 
+/// </summary>
 public class CreateUserCommand
 {
+    /// <summary>
+    /// Id
+    /// </summary>
     public Guid Id { get; }
-    public CreateUserDTO Dto { get; }
+    /// <summary>
+    /// Data Transfer Object
+    /// </summary>
+    public CreateUserDto Dto { get; }
 
-    public CreateUserCommand(Guid id, CreateUserDTO dto)
+    /// <summary>
+    /// Constructor for the CreateUserCommand
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="dto"></param>
+    public CreateUserCommand(Guid id, CreateUserDto dto)
     {
         Id = id;
         Dto = dto;
     }
     
-    public CreateUserCommand(CreateUserDTO dto)
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="dto"></param>
+    public CreateUserCommand(CreateUserDto dto)
     {
         Id = Guid.NewGuid();
         Dto = dto;

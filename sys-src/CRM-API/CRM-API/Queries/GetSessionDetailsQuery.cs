@@ -1,11 +1,21 @@
 namespace CRM_API.Queries;
 
+/// <summary>
+/// Get Session Details Query
+/// </summary>
 public class GetSessionDetailsQuery
 {
-    public Guid sessionId { get; set; }
+    /// <summary>
+    /// Session Id
+    /// </summary>
+    public Guid SessionId { get; init; }
     
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="sessionId"></param>
     public GetSessionDetailsQuery(Guid sessionId)
     {
-        this.sessionId = sessionId;
+        this.SessionId = sessionId;
     }
 }

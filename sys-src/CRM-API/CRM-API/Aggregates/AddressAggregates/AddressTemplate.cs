@@ -1,74 +1,49 @@
 namespace CRM_API.Aggregates.AddressAggregates;
 
-public class AddressTemplate
+/// <summary>
+/// Address Template for the Address Aggregates
+/// </summary>
+public abstract class AddressTemplate
 {
-    private string street;
-
-    private string houseNumber;
-
-    private int zipCode;
-
-    private string city;
-
-    private string country;
-
-    public string Street
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="street"></param>
+    /// <param name="houseNumber"></param>
+    /// <param name="zipCode"></param>
+    /// <param name="city"></param>
+    /// <param name="country"></param>
+    public AddressTemplate(string street, string houseNumber, int zipCode, string city, string country)
     {
-        get
-        {
-            return street;
-        }
-        set
-        {
-            street = value;
-        }
+        Street = street;
+        HouseNumber = houseNumber;
+        ZipCode = zipCode;
+        City = city;
+        Country = country;
     }
 
-    public string HouseNumber 
-    {
-        get
-        {
-            return houseNumber;
-        }
-        set
-        {
-            houseNumber = value;
-        }
-    }
+    /// <summary>
+    /// Street property
+    /// </summary>
+    public string Street { get; set; }
 
-    public int ZipCode 
-    {
-        get
-        {
-            return zipCode;
-        }
-        set
-        {
-            zipCode = value;
-        }
-    }
-    
-    public string City 
-    {
-        get
-        {
-            return city;
-        }
-        set
-        {
-            city = value;
-        }
-    }
-    
-    public string Country 
-    {
-        get
-        {
-            return country;
-        }
-        set
-        {
-            country = value;
-        }
-    }
+    /// <summary>
+    /// House Number property
+    /// </summary>
+    public string HouseNumber { get; set; }
+
+    /// <summary>
+    /// Zip Code property
+    /// </summary>
+    public int ZipCode { get; set; }
+
+    /// <summary>
+    /// City Name property
+    /// </summary>
+    public string City { get; set; }
+
+    /// <summary>
+    /// Country Name property
+    /// </summary>
+    public string Country { get; set; }
 }

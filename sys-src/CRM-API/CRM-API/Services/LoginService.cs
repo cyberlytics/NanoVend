@@ -1,18 +1,28 @@
-using CRM_API.EntityFramework;
-using NV_CRM_Service.Aggregates;
+using CRM_API.Aggregates.UserAggregates;
 
-namespace NV_CRM_Service.Services;
+namespace CRM_API.Services;
 
+/// <summary>
+/// Login Service
+/// </summary>
 public class LoginService
 {
-    public virtual LoginSession login(List<User> users, string password, Guid sessionId)
+    /// <summary>
+    /// Login
+    /// </summary>
+    /// <param name="users"></param>
+    /// <param name="password"></param>
+    /// <param name="sessionId"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException"></exception>
+    public virtual LoginSession Login(List<User> users, string password, Guid sessionId)
     {
         if (users.Count == 0)
         {
             throw new ArgumentException("E-Mail Address does not exist");
         }
         var user = users.First();
-        LoginSession session = null;
+        LoginSession session = null!;
         if (user.Password == password)
         {
             session = new LoginSession(user.Id, user.UserRole, sessionId);

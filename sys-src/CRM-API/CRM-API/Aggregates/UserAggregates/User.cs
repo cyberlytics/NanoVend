@@ -1,75 +1,102 @@
-using System.Runtime.InteropServices.JavaScript;
 using System.Text.RegularExpressions;
 
-namespace NV_CRM_Service.Aggregates;
+namespace CRM_API.Aggregates.UserAggregates;
 
+/// <summary>
+/// User Aggregate
+/// </summary>
 public class User
 {
+    /// <summary>
+    /// Role of the User
+    /// </summary>
     public enum Role
     {
+        /// <summary>
+        /// User Role
+        /// </summary>
         User,
+        /// <summary>
+        /// Seller Role
+        /// </summary>
         Seller,
+        /// <summary>
+        /// Administrator Role
+        /// </summary>
         Administrator
     }
         
 
-    private Guid id;
-    private string firstName;
-    private string lastName;
-    private string eMailAddress;
-    private string password;
-    private string phoneNumber;
-    private Role role;
-    private DateTime createdAt;
-    private DateTime modifiedAt;
+    private Guid _id;
+    private string _firstName;
+    private string _lastName;
+    private string _eMailAddress;
+    private string _password;
+    private string _phoneNumber;
+    private Role _role;
+    private DateTime _createdAt;
+    private DateTime _modifiedAt;
 
+    /// <summary>
+    /// User Id
+    /// </summary>
     public Guid Id
     {
         get
         {
-            return id;
+            return _id;
         }
         set
         {
-            id = value;
+            _id = value;
         }
     }
 
+    /// <summary>
+    /// First Name of the User
+    /// </summary>
     public string FirstName
     {
         get
         {
-            return firstName;
+            return _firstName;
         }
         set
         {
-            firstName = value;
+            _firstName = value;
         }
     }
     
+    /// <summary>
+    /// Last Name of the User
+    /// </summary>
     public string LastName
     {
         get
         {
-            return lastName;
+            return _lastName;
         }
         set
         {
-            lastName = value;
+            _lastName = value;
         }
     }
 
+    /// <summary>
+    /// E-Mail Address of the User
+    /// </summary>
+    /// <exception cref="ArgumentException"></exception>
     public string EMailAddress
     {
         get
         {
-            return eMailAddress;
+            return _eMailAddress;
         }
         set
         {
             if (Regex.IsMatch(value, @"^([\w\.\-]+)@([\w\-]+)((\.(\w){2,3})+)$"))
             {
-                eMailAddress = value;
+                _eMailAddress = value;
             }
             else
             {
@@ -78,72 +105,102 @@ public class User
         }
     }
 
+    /// <summary>
+    /// Password of the User
+    /// </summary>
     public string Password
     {
         get
         {
-            return password;
+            return _password;
         }
         set
         {
-            password = value;
+            _password = value;
         }
     }
 
+    /// <summary>
+    /// Phone Number of the User
+    /// </summary>
     public string PhoneNumber
     {
         get
         {
-            return phoneNumber;
+            return _phoneNumber;
         }
         set
         {
-            phoneNumber = value;
+            _phoneNumber = value;
         }
     }
 
+    /// <summary>
+    /// Role of the User
+    /// </summary>
     public Role UserRole
     {
         get
         {
-            return role;
+            return _role;
         }
         set
         {
-            role = value;
+            _role = value;
         }
     }
 
+    /// <summary>
+    /// Created At
+    /// </summary>
     public DateTime CreatedAt
     {
         get
         {
-            return createdAt;
+            return _createdAt;
         }
         set
         {
-            if (createdAt == DateTime.MinValue)
+            if (_createdAt == DateTime.MinValue)
             {
-                createdAt = value;
+                _createdAt = value;
             }
         }
     }
 
+    /// <summary>
+    /// Modified At
+    /// </summary>
     public DateTime ModifiedAt
     {
         get
         {
-            return modifiedAt;
+            return _modifiedAt;
         }
 
         set
         {
-            modifiedAt = value;
+            _modifiedAt = value;
         }
     }
 
-    public User()
+    /// <summary>
+    /// Default constructor
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="firstName"></param>
+    /// <param name="lastName"></param>
+    /// <param name="eMailAddress"></param>
+    /// <param name="password"></param>
+    /// <param name="phoneNumber"></param>
+    public User(Guid id, string firstName, string lastName, string eMailAddress, string password, string phoneNumber)
     {
+        Id = id;
+        _firstName = firstName;
+        _lastName = lastName;
+        _eMailAddress = eMailAddress;
+        _password = password;
+        _phoneNumber = phoneNumber;
         CreatedAt = DateTime.Now;
         UserRole = Role.User;
     }

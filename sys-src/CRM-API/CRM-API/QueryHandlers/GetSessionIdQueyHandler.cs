@@ -5,11 +5,11 @@ namespace CRM_API.QueryHandlers;
 /// </summary>
 public class GetSessionIdQueyHandler
 {
-    public GetSessionIdQueyHandler()
-    {
-        
-    }
-    public async Task<Guid> handle()
+    /// <summary>
+    /// Creates a new Session Id
+    /// </summary>
+    /// <returns></returns>
+    public Guid Handle()
     {
         return Guid.NewGuid();
     }

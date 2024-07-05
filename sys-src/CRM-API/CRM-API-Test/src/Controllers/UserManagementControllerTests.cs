@@ -1,31 +1,22 @@
+using CRM_API.Aggregates.UserAggregates;
+using CRM_API.CommandHandlers;
+using CRM_API.Commands;
+using CRM_API.Controllers;
+using CRM_API.DataTransferObjects;
 using CRM_API.Queries;
 using CRM_API.QueryHandlers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using NV_CRM_Service.Aggregates;
-using NV_CRM_Service.CommandHandlers;
-using NV_CRM_Service.Commands;
-using NV_CRM_Service.Controllers;
-using NV_CRM_Service.DataTransferObjects;
 
 namespace CRM_API_Test.Controllers;
 
 public class UserManagementControllerTests
 {
-    private Mock<ICreateUserCommandHandler>? _mockCreateUserCommandHandler;
-    private Mock<ILoginCommandHandler>? _mockLoginCommandHandler;
-    private Mock<IGetSessionDetailsQueryHandler> _mockGetSessionDetailsQueryHandler;
-    private UserManagementController _controller;
-
-    
-    [Theory]
-    [InlineData()]
-    public async void GetSessionIdShouldReturnExpected()
+    [Fact]
+    public async Task GetSessionIdShouldReturnExpected()
     {
-        var mockHandler = new Mock<ICreateUserCommandHandler>();
-        var mockLoginHandler = new Mock<ILoginCommandHandler>();
-        var controller = new UserManagementController(null, null, null);
+        var controller = new UserManagementController(null!, null!, null!);
         // Act
         var result =  await controller.GetSessionId();
         
@@ -33,7 +24,7 @@ public class UserManagementControllerTests
         Assert.NotNull(result);
         Assert.IsType<OkObjectResult>(result);
         var okResult = result as OkObjectResult;
-        Assert.IsType<Guid>(okResult.Value);
+        Assert.IsType<Guid>(okResult?.Value);
     }
     
     [Fact]
@@ -52,7 +43,7 @@ public class UserManagementControllerTests
         mockHandler.Setup(h => h.Handle(It.IsAny<GetSessionDetailsQuery>()))
             .ReturnsAsync(expectedResponse);
 
-        var controller = new UserManagementController(null,null,mockHandler.Object);
+        var controller = new UserManagementController(null!,null!,mockHandler.Object);
 
         // Act
         var result = await controller.GetSessionDetails(sessionId, CancellationToken.None) as OkObjectResult;
@@ -64,41 +55,29 @@ public class UserManagementControllerTests
     }
     
     [Fact]
-    public async void CreateUserShouldReturnExpected()
+    public async Task CreateUserShouldReturnExpected()
     {
         // Arrange
         var mockHandler = new Mock<ICreateUserCommandHandler>();
         var mockLoginHandler = new Mock<ILoginCommandHandler>();
-        var expectedUserDto = new GetUserDTO
-        {
-            FirstName = "Test",
-            LastName = "Executioner"
-        };
+        var expectedUserDto = new GetUserDto("Test", "Executioner");
         var sessionId = Guid.NewGuid();
-        var createUserDto = new CreateUserDTO
-        {
-            FirstName = "Test",
-            LastName = "Executioner",
-            EMailAddress = "test@example.com",
-            Password = "password",
-            PhoneNumber = "0"
-        };
-        var createUserCommand = new CreateUserCommand(createUserDto);
-
-        mockHandler.Setup(handler => handler.handle(It.IsAny<CreateUserCommand>(), It.IsAny<Guid>()))
+        var createUserDto = new CreateUserDto("Test", "Executioner", "test@example.com", "password", "0");
+       
+        mockHandler.Setup(handler => handler.Handle(It.IsAny<CreateUserCommand>(), It.IsAny<Guid>()))
             .ReturnsAsync(expectedUserDto);
 
         
-        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object, null);
+        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object, null!);
 
         // Act
         var result = await controller.CreateUser(sessionId, createUserDto);
 
         // Assert
         var createdResult = Assert.IsType<CreatedResult>(result);
-        var returnValue = createdResult.Value as GetUserDTO;
-        Assert.Equal(expectedUserDto.FirstName, returnValue.FirstName);
-        Assert.Equal(expectedUserDto.LastName, returnValue.LastName);
+        var returnValue = createdResult.Value as GetUserDto;
+        Assert.Equal(expectedUserDto.FirstName, returnValue?.FirstName);
+        Assert.Equal(expectedUserDto.LastName, returnValue?.LastName);
     }
     
     [Fact]
@@ -108,12 +87,12 @@ public class UserManagementControllerTests
         var mockHandler = new Mock<ICreateUserCommandHandler>();
         var mockLoginHandler = new Mock<ILoginCommandHandler>();
         var sessionId = Guid.NewGuid();
-        var createUserDto = new CreateUserDTO { /* Initialize properties */ };
+        var createUserDto = new CreateUserDto("Test", "Executioner", "test@example.com", "password", "0");
 
-        mockHandler.Setup(handler => handler.handle(It.IsAny<CreateUserCommand>(), It.IsAny<Guid>()))
+        mockHandler.Setup(handler => handler.Handle(It.IsAny<CreateUserCommand>(), It.IsAny<Guid>()))
             .ThrowsAsync(new ArgumentException("Invalid argument"));
 
-        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null );
+        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null! );
 
         // Act
         var result = await controller.CreateUser(sessionId, createUserDto);
@@ -135,17 +114,12 @@ public class UserManagementControllerTests
             UserId   = Guid.Parse("39785a2f-4427-465e-94d1-6d898fecb588"),
             Id = sessionId
         };
-        var loginDto = new GetLoginDTO
-        {
-            EMailAddress = "test@example.com",
-            Password = "password"
-        };
-        var loginCommand = new LoginCommand(loginDto);
+        var loginDto = new GetLoginDto("test@example.com", "password");
 
-        mockLoginHandler.Setup(handler => handler.handle(It.IsAny<LoginCommand>(), It.IsAny<Guid>()))
+        mockLoginHandler.Setup(handler => handler.Handle(It.IsAny<LoginCommand>(), It.IsAny<Guid>()))
             .ReturnsAsync(expectedSession);
 
-        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null);
+        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null!);
 
         // Act
         var result = await controller.LoginUser(sessionId, loginDto);
@@ -166,16 +140,12 @@ public class UserManagementControllerTests
         var mockHandler = new Mock<ICreateUserCommandHandler>();
         var mockLoginHandler = new Mock<ILoginCommandHandler>();
         var sessionId = Guid.NewGuid();
-        var loginDto = new GetLoginDTO
-        {
-            EMailAddress = "test@example.com",
-            Password = "password"
-        };
+        var loginDto = new GetLoginDto("test@example.com", "password");
 
-        mockLoginHandler.Setup(handler => handler.handle(It.IsAny<LoginCommand>(), sessionId))
+        mockLoginHandler.Setup(handler => handler.Handle(It.IsAny<LoginCommand>(), sessionId))
             .ThrowsAsync(new Exception("Login failed"));
 
-        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null);
+        var controller = new UserManagementController(mockHandler.Object, mockLoginHandler.Object,null!);
 
         // Act
         var result = await controller.LoginUser(sessionId, loginDto);
